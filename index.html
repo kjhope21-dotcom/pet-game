@@ -380,11 +380,11 @@ function output(){ // 모든 효과음은 날카로운 고음을 깎는 필터�
   if(!OUT){OUT=AC.createBiquadFilter();OUT.type='lowpass';OUT.frequency.value=4200;OUT.connect(AC.destination)}
   return OUT;
 }
-function snd(f,d=.12,type='sine',v=.14,slide=0,delay=0){
+function snd(f,d=.12,type='sine',v=.14,slide=0,delay=0,fixed=false){ // fixed: 아래의 자동 줄임을 적용하지 않음
   if(muted||!AC)return;
   const sy=window.speechSynthesis;
-  if(sy&&sy.speaking)v*=.2; // 영어를 읽는 동안에는 효과음을 작게
-  if(window.lessonOpen)v*=f<250?.12:.5; // 영어 교실: 쿵쿵거리는 낮은 소리는 아주 작게, 나머지는 절반
+  if(!fixed&&sy&&sy.speaking)v*=.2; // 영어를 읽는 동안에는 효과음을 작게
+  if(!fixed&&window.lessonOpen)v*=f<250?.12:.5; // 영어 교실: 쿵쿵거리는 낮은 소리는 아주 작게, 나머지는 절반
   try{const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();
     o.type=type;o.frequency.setValueAtTime(f,t);
     if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);
@@ -394,7 +394,8 @@ function snd(f,d=.12,type='sine',v=.14,slide=0,delay=0){
 const sfx={
   pop:()=>snd(520,.09,'sine',.13,420),
   tap:()=>snd(300,.06,'sine',.13,180),
-  land:()=>snd(140,.1,'sine',window.lessonOpen?.17*(.375/.12):.17,-70), // 영어 교실에서는 착지음이 평소의 3/8
+  // 영어 교실의 착지음: 처음 소리(크기 .2, 길이 .14초)의 3/8로 고정, 영어를 읽는 중에도 같은 크기
+  land:()=>window.lessonOpen?snd(140,.14,'sine',.2*3/8,-70,0,true):snd(140,.1,'sine',.17,-70),
   eat:()=>{snd(380,.06,'triangle',.11,180);snd(480,.06,'triangle',.11,180,.08)},
   star:(c=0)=>snd(660+Math.min(c,20)*35,.09,'sine',.13,260),
   bomb:()=>snd(130,.3,'triangle',.22,-90),
