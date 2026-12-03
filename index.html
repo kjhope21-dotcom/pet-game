@@ -227,6 +227,12 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 #browsernote .pbox p{font-size:3.8cqw;line-height:1.65;margin:0 0 3cqw}
 #browsernote .pbox button{display:block;width:100%;margin-top:2.6cqw}
 #bnurl{font-size:3.1cqw;color:#ffe58a;word-break:break-all;user-select:text;-webkit-user-select:text}
+.lvgrid{display:grid;grid-template-columns:1fr 1fr;gap:2.2cqw}
+.lv{border:.5cqw solid rgba(255,255,255,.3);border-radius:4cqw;background:rgba(255,255,255,.12);color:#fff;font:inherit;padding:2.4cqw 1.4cqw;cursor:pointer}
+.lv b{display:block;font-size:5cqw}
+.lv span{display:block;font-size:3.1cqw;color:#ffe58a;margin:.6cqw 0}
+.lv small{display:block;font-size:2.7cqw;opacity:.85;line-height:1.4}
+.lv.on{border-color:#5dffb0;background:rgba(60,255,160,.24)}
 </style>
 </head>
 <body>
@@ -1833,6 +1839,7 @@ function openEng(){
   if(mg||evo||pet.wash>0){toast('지금 하는 활동이 끝나면 열 수 있어요');return}
   if(st.sleeping)wake(true);
   closeTray();foods.forEach(f=>st.coins+=f.cost||0);foods=[];
+  if(st.level!==undefined)eng.u=st.level;
   lessonOpen=true;$('eng').classList.add('open');setView('home');sfx.pop();
 }
 function closeEng(){
@@ -1855,7 +1862,7 @@ $('eng').addEventListener('click',e=>{
   else if(a==='note')setView('note');
   else if(a==='report')setView('report');
   else if(a==='copy')copyReport();
-  else if(a==='unit'){eng.u=+v;sfx.pop();setView('home')}
+  else if(a==='unit'){eng.u=+v;window.setLevel&&setLevel(eng.u);sfx.pop();setView('home')}
   else if(a==='week'){eng.w=+v;sfx.pop();setView('words')}
   else if(a==='word'){speak(WEEKS[eng.w].words[+v][0]);b.classList.add('heard');engJoy=.6}
   else if(a==='start')startQuiz(WEEKS[eng.w].s.map((s,i)=>eng.w+'-'+i),false);
@@ -1990,7 +1997,7 @@ function renderDay(reward=0){
   ${d.ids.map(id=>{const m=MISSIONS.find(x=>x.id===id),p=Math.min(m.goal,d.p[id]||0),ok=d.done.includes(id);return `<div class="mis ${ok?'done':''}"><i>${m.e}</i><div>${m.n}<u><s style="width:${(ok?1:p/m.goal)*100}%"></s></u></div><em>${ok?'✅':p+'/'+m.goal}<br>🪙${m.r}</em></div>`}).join('')}
   <h3>🏅 내 배지 ${st.badges.length}/${BADGES.length}</h3>
   <div class="badges">${BADGES.map(b=>`<span class="${st.badges.includes(b.id)?'':'lock'}"><i>${b.e}</i>${b.n}</span>`).join('')}</div>
-  <div class="row"><button class="pb go" data-p="close">좋아요!</button></div>`);
+  <div class="row"><button class="pb" data-p="openlevel">📘 영어 단계: ${(st.level||0)+1}</button><button class="pb go" data-p="close">좋아요!</button></div>`);
 }
 $('daybtn').addEventListener('click',()=>{unlock();if(mg||evo||window.lessonOpen)return;const r=attend();sfx.pop();renderDay(r)});
 
@@ -2046,6 +2053,17 @@ window.drawFx=function(){
 
 /* ----- 놀이 선택 + 영어 단어 잡기 ----- */
 if(st.wordUnit===undefined)st.wordUnit=0;
+/* ----- 영어 단계(Unit) 선택: 영어 교실과 단어 잡기가 같은 단계를 씀 ----- */
+function setLevel(u){st.level=st.wordUnit=u;save()}
+function openLevel(){
+  openPop('level',`<h2>📘 몇 단계를 공부할까?</h2>
+  <div class="lvgrid">${UNITS.map((u,i)=>`<button class="lv ${st.level===i?'on':''}" data-p="level" data-v="${i}"><b>${i+1}단계</b><span>${u.ko}</span><small>${WEEKS[i*5+4].s[0][2]}</small></button>`).join('')}</div>
+  <p style="font-size:3.1cqw;opacity:.85;line-height:1.6;margin:3cqw 0 0">숫자가 클수록 어려운 단어가 나와요.<br>언제든지 바꿀 수 있어요!</p>`);
+}
+function pickLevel(u){
+  setLevel(u);closePop();sfx.level();toast(`📘 ${u+1}단계로 시작해요!`);confetti(W/2,380,50);
+  if(st.att.last!==dayKey())setTimeout(()=>{if(!window.popOpen&&!window.lessonOpen&&!mg&&!evo&&!dexOpen){const r=attend();renderDay(r)}},900);
+}
 function openPlay(){
   openPop('play',`<h2>🎮 무슨 놀이 할까?</h2>
   <button class="gamecard" data-p="star"><i>⭐</i><div><b>별 받기</b><small>별은 받고 폭탄은 피해요</small></div></button>
@@ -2142,7 +2160,9 @@ popEl.addEventListener('click',e=>{
   else if(a==='buy')buy(v);
   else if(a==='rname'){$('nameinput').value=pick(NAMES.concat(['초코','망고','두부','솜이','호두','라온']));sfx.pop()}
   else if(a==='sname')setName();
-  else if(a==='unit'){st.wordUnit=(st.wordUnit+ +v+UNITS.length)%UNITS.length;sfx.pop();openPlay()}
+  else if(a==='unit'){setLevel((st.wordUnit+ +v+UNITS.length)%UNITS.length);sfx.pop();openPlay()}
+  else if(a==='level')pickLevel(+v);
+  else if(a==='openlevel'){sfx.pop();openLevel()}
   else if(a==='star'){closePop();startStar()}
   else if(a==='word'){closePop();startWord()}
 });
@@ -2150,7 +2170,11 @@ popEl.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&!e.
 
 function dayDot(){const d=today();$('daybtn').classList.toggle('dot',st.att.last!==d.k||d.done.length<3)}
 setInterval(()=>{dayDot();checkBadges()},1500);dayDot();
-setTimeout(()=>{if(st.att.last!==dayKey()&&!window.popOpen&&!window.lessonOpen&&!mg&&!evo&&!dexOpen){const r=attend();renderDay(r)}},1400);
+// 처음에는 단계부터 고르고, 그 뒤에 출석 선물
+setTimeout(()=>{
+  if(window.popOpen||window.lessonOpen||mg||evo||dexOpen)return;
+  if(st.level===undefined)openLevel();else if(st.att.last!==dayKey()){const r=attend();renderDay(r)}
+},1400);
 </script>
 <script>
 "use strict";
