@@ -384,6 +384,7 @@ function snd(f,d=.12,type='sine',v=.14,slide=0,delay=0){
   if(muted||!AC)return;
   const sy=window.speechSynthesis;
   if(sy&&sy.speaking)v*=.2; // 영어를 읽는 동안에는 효과음을 작게
+  if(window.lessonOpen)v*=f<250?.12:.5; // 영어 교실: 쿵쿵거리는 낮은 소리는 아주 작게, 나머지는 절반
   try{const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();
     o.type=type;o.frequency.setValueAtTime(f,t);
     if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);
