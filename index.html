@@ -222,6 +222,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .gamecard i{font-style:normal;font-size:11cqw}
 .gamecard b{display:block;font-size:4.8cqw}
 .gamecard small{display:block;font-size:3cqw;opacity:.85}
+#browsernote{position:absolute;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(10,5,40,.82);color:#fff;pointer-events:auto}
+#browsernote.open{display:flex;animation:dexin .25s ease}
+#browsernote .pbox p{font-size:3.8cqw;line-height:1.65;margin:0 0 3cqw}
+#browsernote .pbox button{display:block;width:100%;margin-top:2.6cqw}
+#bnurl{font-size:3.1cqw;color:#ffe58a;word-break:break-all;user-select:text;-webkit-user-select:text}
 </style>
 </head>
 <body>
@@ -263,6 +268,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
       <canvas id="lpet" width="1080" height="360"></canvas>
       <div id="engbody"></div>
     </div>
+    <div id="browsernote"></div>
     <div id="toast"></div>
     <div id="banner"></div>
     <div id="hint"></div>
@@ -1616,12 +1622,12 @@ let eng={view:'home',w:0,u:0},Q=null,engJoy=0,pendingStars=0,pendingXp=0,engToke
 /* ----- 읽어주기 (브라우저 음성) ----- */
 function speak(t){
   const sy=window.speechSynthesis;
-  if(!sy){toast('이 브라우저는 읽어주기가 안 돼요');return}
+  if(!sy){window.openBrowserNote?openBrowserNote():toast('이 브라우저는 읽어주기가 안 돼요');return}
   sy.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.8;u.pitch=1.15;
   const vs=sy.getVoices(),v=vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang));
   if(v)u.voice=v;sy.speak(u);
 }
-function autoSpeak(t){if(!muted)speak(t)}
+function autoSpeak(t){if(!muted&&window.speechSynthesis)speak(t)}
 st.eng.log=st.eng.log||{};st.eng.days=st.eng.days||{};
 const dayKey=(d=new Date())=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
 // 문장별 기록: ok=완성, self=한 번에+힌트/듣기 없이, wrong=오답, hint=힌트, listen=대답 듣기
@@ -2112,6 +2118,39 @@ popEl.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&!e.
 function dayDot(){const d=today();$('daybtn').classList.toggle('dot',st.att.last!==d.k||d.done.length<3)}
 setInterval(()=>{dayDot();checkBadges()},1500);dayDot();
 setTimeout(()=>{if(st.att.last!==dayKey()&&!window.popOpen&&!window.lessonOpen&&!mg&&!evo&&!dexOpen){const r=attend();renderDay(r)}},1400);
+</script>
+<script>
+"use strict";
+/* ----- 앱 내부 브라우저(카카오톡 등)에서는 읽어주기가 안 되므로 Chrome·Safari로 안내 ----- */
+const inAppBrowser=()=>/KAKAOTALK|NAVER\(inapp|DaumApps|Instagram|FBAN|FBAV|\bLine\/|; wv\)/i.test(navigator.userAgent);
+function openBrowserNote(){
+  const ios=/iPhone|iPad|iPod/i.test(navigator.userAgent),name=ios?'Safari':'Chrome',el=$('browsernote');
+  el.innerHTML=`<div class="pbox"><h2>🔊 ${name}로 열어 주세요</h2>
+  <p>지금 브라우저에서는 영어 읽어주기가<br>안 될 수 있어요.</p>
+  <button class="pb go" data-b="open">${name}로 열기</button>
+  <button class="pb" data-b="copy">주소 복사하기</button>
+  <p style="margin:3cqw 0 0;font-size:3.2cqw">버튼이 안 되면 메뉴에서 “다른 브라우저로 열기”를 누르거나<br>주소를 복사해 ${name}에 붙여 넣어요.</p>
+  <div id="bnurl"></div>
+  <button class="pb dim" data-b="close">그냥 계속하기</button></div>`;
+  $('bnurl').textContent=location.href;el.classList.add('open');
+}
+function openOutside(){
+  const ua=navigator.userAgent,url=location.href;
+  if(/KAKAOTALK/i.test(ua))location.href='kakaotalk://web/openExternal?url='+encodeURIComponent(url);
+  else if(/\bLine\//i.test(ua)){const u=new URL(url);u.searchParams.set('openExternalBrowser','1');location.href=u.href}
+  else if(/Android/i.test(ua))location.href='intent://'+url.replace(/^https?:\/\//,'')+'#Intent;scheme=https;package=com.android.chrome;end';
+  else copyAddress();
+}
+function copyAddress(){
+  const fail=()=>toast('주소를 길게 눌러 복사해 주세요');
+  if(!navigator.clipboard){fail();return}
+  navigator.clipboard.writeText(location.href).then(()=>toast('주소를 복사했어요 📋'),fail);
+}
+$('browsernote').addEventListener('click',e=>{
+  const b=e.target.closest('[data-b]');if(!b)return;
+  if(b.dataset.b==='open')openOutside();else if(b.dataset.b==='copy')copyAddress();else $('browsernote').classList.remove('open');
+});
+if(inAppBrowser()||!window.speechSynthesis)openBrowserNote();
 </script>
 </body>
 </html>
