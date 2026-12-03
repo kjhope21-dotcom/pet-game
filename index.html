@@ -406,6 +406,7 @@ const sfx={
   boom:()=>{snd(100,.35,'triangle',.24,-60);[784,988,1175,1568].forEach((f,i)=>snd(f,i<3?.1:.25,'sine',.13,0,.12+i*.11))},
   wash:()=>{for(let i=0;i<6;i++)snd(900+i*90,.07,'sine',.05,280,i*.12)},
   zzz:()=>snd(220,.4,'sine',.05,-60),
+  hello:()=>[659,880,1175,1319].forEach((f,i)=>snd(f,i<3?.1:.22,'sine',.15,0,.05+i*.11)),
   wake:()=>snd(500,.14,'sine',.1,380),
   deny:()=>{snd(200,.08,'triangle',.12);snd(160,.11,'triangle',.12,0,.1)},
 };
@@ -489,6 +490,10 @@ const sizeOf=()=>[1,.85,1.05,1.3][st.stage];
 const needXp=()=>25+st.lv*15;
 const stageFor=lv=>lv>=8?3:lv>=4?2:1;
 function say(t,d=2.6){pet.say={t,age:0,dur:d}}
+// 이름 뒤 조사: 받침이 있으면 '이'를 붙임 (별 → 별이가, 하루 → 하루가)
+const hasBatchim=w=>{const c=w.charCodeAt(w.length-1)-0xAC00;return c>=0&&c<11172&&c%28>0};
+const nameGa=n=>n+(hasBatchim(n)?'이가':'가');
+const nameYa=n=>n+(hasBatchim(n)?'이야':'야');
 
 /* =====================  HUD / 안내  ===================== */
 const bannerEl=$('banner'),toastEl=$('toast');
@@ -542,7 +547,7 @@ function hatch(){
   const isNew=!st.dex.includes(st.sp);if(isNew)st.dex.push(st.sp);
   if(sp.r>=2){burstEmoji(pet.x,pet.y-100,['💎','🌟','👑'],12,520);for(let i=0;i<3;i++)ring(pet.x,pet.y-90,'#ffe27a',20,700+i*160,1+i*.15)}
   ev('hatch');punch(.09,22);sfx.boom();banner(sp.e+' '+sp.n+'!',(isNew?'NEW! ':'')+'★'.repeat(sp.r)+(sp.r>=3?' 희귀 펫!':sp.r===2?' 레어 펫!':''));
-  setTimeout(()=>say(`안녕! 나는 ${sp.n} ${st.name}이야! 💖`,3.4),700);
+  setTimeout(()=>say(`안녕! 나는 ${sp.n} ${nameYa(st.name)}! 💖`,3.4),700);
 }
 function startEvo(to){
   closeTray();evo={t:0,dur:2.8,to,ring:0};pet.held=false;pet.vx=pet.vy=0;pet.spin=null;sfx.charge();
@@ -1362,7 +1367,21 @@ function frame(now){
 }
 updateHud();
 requestAnimationFrame(frame);
-if(st.stage>0)setTimeout(()=>say(st.name+'이(가) 기다렸어요! 💖',3),900);
+const welcome=()=>say(nameGa(st.name)+' 기다렸어요! 💖',3);
+if(st.stage>0)setTimeout(welcome,900);
+// 브라우저는 첫 터치 전에는 소리를 못 내므로, 처음 누를 때 인사 (창이 열려 있으면 닫힌 뒤에)
+let greeted=false;
+function firstGreet(){
+  if(greeted)return;greeted=true;unlock();
+  let tries=0;
+  const go=()=>{
+    if(st.stage===0)return;
+    if(window.popOpen||window.lessonOpen||dexOpen||mg||evo){if(++tries<150)setTimeout(go,400);return}
+    welcome();sfx.hello();if(!st.sleeping){pet.vy=-620;pet.air=true;pet.happy=1.8;burstEmoji(pet.x,pet.y-140,['💖','✨'],6,220)}
+  };
+  setTimeout(go,250);
+}
+addEventListener('pointerup',firstGreet,true);addEventListener('keydown',firstGreet,true);
 </script>
 <script>
 "use strict";
