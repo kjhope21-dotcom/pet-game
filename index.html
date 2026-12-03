@@ -394,7 +394,7 @@ function snd(f,d=.12,type='sine',v=.14,slide=0,delay=0){
 const sfx={
   pop:()=>snd(520,.09,'sine',.13,420),
   tap:()=>snd(300,.06,'sine',.13,180),
-  land:()=>snd(140,.1,'sine',.17,-70),
+  land:()=>snd(140,.1,'sine',window.lessonOpen?.17*(.375/.12):.17,-70), // 영어 교실에서는 착지음이 평소의 3/8
   eat:()=>{snd(380,.06,'triangle',.11,180);snd(480,.06,'triangle',.11,180,.08)},
   star:(c=0)=>snd(660+Math.min(c,20)*35,.09,'sine',.13,260),
   bomb:()=>snd(130,.3,'triangle',.22,-90),
