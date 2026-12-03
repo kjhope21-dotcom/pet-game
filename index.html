@@ -374,32 +374,38 @@ addEventListener('beforeunload',save);
 setInterval(save,5000);
 
 /* =====================  사운드  ===================== */
-let AC=null,muted=false;
+let AC=null,OUT=null,muted=false;
 function unlock(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+function output(){ // 모든 효과음은 날카로운 고음을 깎는 필터를 거쳐 나감
+  if(!OUT){OUT=AC.createBiquadFilter();OUT.type='lowpass';OUT.frequency.value=4200;OUT.connect(AC.destination)}
+  return OUT;
+}
 function snd(f,d=.12,type='sine',v=.14,slide=0,delay=0){
   if(muted||!AC)return;
+  const sy=window.speechSynthesis;
+  if(sy&&sy.speaking)v*=.2; // 영어를 읽는 동안에는 효과음을 작게
   try{const t=AC.currentTime+delay,o=AC.createOscillator(),g=AC.createGain();
     o.type=type;o.frequency.setValueAtTime(f,t);
     if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(30,f+slide),t+d);
-    g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
-    o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+d+.03)}catch(e){}
+    g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(v,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+    o.connect(g);g.connect(output());o.start(t);o.stop(t+d+.02)}catch(e){}
 }
 const sfx={
-  pop:()=>snd(520,.12,'sine',.16,500),
-  tap:()=>snd(300,.08,'triangle',.15,200),
-  land:()=>snd(140,.14,'sine',.2,-70),
-  eat:()=>{snd(380,.07,'square',.07,200);snd(460,.07,'square',.07,200,.09)},
-  star:(c=0)=>snd(660+Math.min(c,20)*35,.14,'triangle',.13,300),
-  bomb:()=>{snd(120,.4,'sawtooth',.18,-90);snd(80,.5,'square',.1,-40)},
-  bad:()=>snd(220,.25,'sawtooth',.1,-120),
-  coin:()=>{snd(988,.08,'square',.07);snd(1319,.18,'square',.07,0,.07)},
-  level:()=>[523,659,784,1047,1319].forEach((f,i)=>snd(f,.22,'triangle',.15,0,i*.09)),
-  charge:()=>snd(150,2.4,'sawtooth',.07,900),
-  boom:()=>{snd(90,.7,'sawtooth',.25,-60);[784,988,1175,1568].forEach((f,i)=>snd(f,.4,'triangle',.14,0,.05+i*.07))},
-  wash:()=>{for(let i=0;i<6;i++)snd(900+i*90,.08,'sine',.05,300,i*.12)},
-  zzz:()=>snd(220,.6,'sine',.06,-60),
-  wake:()=>snd(500,.2,'square',.08,400),
-  deny:()=>{snd(200,.1,'square',.1);snd(160,.14,'square',.1,0,.1)},
+  pop:()=>snd(520,.09,'sine',.13,420),
+  tap:()=>snd(300,.06,'sine',.13,180),
+  land:()=>snd(140,.1,'sine',.17,-70),
+  eat:()=>{snd(380,.06,'triangle',.11,180);snd(480,.06,'triangle',.11,180,.08)},
+  star:(c=0)=>snd(660+Math.min(c,20)*35,.09,'sine',.13,260),
+  bomb:()=>snd(130,.3,'triangle',.22,-90),
+  bad:()=>snd(220,.18,'triangle',.13,-110),
+  coin:()=>{snd(988,.06,'sine',.1);snd(1319,.11,'sine',.1,0,.065)},
+  level:()=>[523,659,784,1047,1319].forEach((f,i)=>snd(f,i<4?.09:.2,'sine',.14,0,i*.095)),
+  charge:()=>snd(150,2.4,'sine',.1,900),
+  boom:()=>{snd(100,.35,'triangle',.24,-60);[784,988,1175,1568].forEach((f,i)=>snd(f,i<3?.1:.25,'sine',.13,0,.12+i*.11))},
+  wash:()=>{for(let i=0;i<6;i++)snd(900+i*90,.07,'sine',.05,280,i*.12)},
+  zzz:()=>snd(220,.4,'sine',.05,-60),
+  wake:()=>snd(500,.14,'sine',.1,380),
+  deny:()=>{snd(200,.08,'triangle',.12);snd(160,.11,'triangle',.12,0,.1)},
 };
 $('mute').onclick=()=>{muted=!muted;$('mute').textContent=muted?'🔇':'🔊';unlock()};
 
@@ -605,7 +611,7 @@ function eatFood(f){
   if(hate){h*=.4;fun=-8;xp=1;cn=0}else if(spicy)fun-=4;
   st.hunger=clamp(st.hunger+h,0,100);st.fun=clamp(st.fun+fun,0,100);st.energy=clamp(st.energy+en,0,100);
   if(cn)coinsAdd(cn);
-  pet.eat=hate?.6:1.3;pet.happy=hate?0:1.6;pet.sx=1.25;pet.sy=.8;sfx.eat();setTimeout(sfx.eat,180);
+  pet.eat=hate?.6:1.3;pet.happy=hate?0:1.6;pet.sx=1.25;pet.sy=.8;sfx.eat();
   const mx=pet.x,my=pet.y-60*R;
   for(let k=0;k<12;k++)add({type:'dot',x:mx+rnd(-20,20),y:my,vx:rnd(-220,220),vy:rnd(-320,-60),g:900,life:rnd(.4,.9),size:rnd(4,9),color:pick(fd.c)});
   // 최애/싫어함 학습
@@ -1620,12 +1626,18 @@ const lp=$('lpet').getContext('2d');
 let eng={view:'home',w:0,u:0},Q=null,engJoy=0,pendingStars=0,pendingXp=0,engToken=0;
 
 /* ----- 읽어주기 (브라우저 음성) ----- */
+let lastSaid='',lastSaidAt=0,speakTimer=0;
 function speak(t){
   const sy=window.speechSynthesis;
   if(!sy){window.openBrowserNote?openBrowserNote():toast('이 브라우저는 읽어주기가 안 돼요');return}
-  sy.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.8;u.pitch=1.15;
-  const vs=sy.getVoices(),v=vs.find(v=>/^en[-_]US/i.test(v.lang))||vs.find(v=>/^en/i.test(v.lang));
-  if(v)u.voice=v;sy.speak(u);
+  const now=Date.now();if(t===lastSaid&&now-lastSaidAt<700)return;lastSaid=t;lastSaidAt=now;
+  const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;u.pitch=1;u.volume=1;
+  const vs=sy.getVoices(),us=vs.filter(v=>/^en[-_]US/i.test(v.lang));
+  const v=us.find(v=>v.localService)||us[0]||vs.find(v=>/^en/i.test(v.lang));
+  if(v)u.voice=v;
+  clearTimeout(speakTimer);
+  // 읽는 중이면 끊고 잠깐 쉰 뒤에 시작 (바로 이어 붙이면 소리가 겹쳐 들림)
+  if(sy.speaking||sy.pending){sy.cancel();speakTimer=setTimeout(()=>sy.speak(u),120)}else sy.speak(u);
 }
 function autoSpeak(t){if(!muted&&window.speechSynthesis)speak(t)}
 st.eng.log=st.eng.log||{};st.eng.days=st.eng.days||{};
@@ -1767,7 +1779,7 @@ function checkAnswer(){
     const c=first?3:2;coinsAdd(c);
     Q.msg=`<b style="color:#5dffb0">Great job! 정답이에요!</b> 🪙+${c}<br><small>소리를 듣고 큰 소리로 따라 말해보세요</small>`;
     engJoy=1.8;sfx.level();renderQuiz();
-    const tk=engToken;setTimeout(()=>{if(tk===engToken&&lessonOpen)autoSpeak(s[2])},600);
+    const tk=engToken;setTimeout(()=>{if(tk===engToken&&lessonOpen)autoSpeak(s[2])},900);
     save();
   }else{
     Q.tries++;Q.wrong=true;logEng(key,'wrong');if(!st.eng.review.includes(key))st.eng.review.push(key);
@@ -1803,7 +1815,7 @@ function openEng(){
   lessonOpen=true;$('eng').classList.add('open');setView('home');sfx.pop();
 }
 function closeEng(){
-  lessonOpen=false;engToken++;$('eng').classList.remove('open');window.speechSynthesis&&speechSynthesis.cancel();
+  lessonOpen=false;engToken++;clearTimeout(speakTimer);$('eng').classList.remove('open');window.speechSynthesis&&speechSynthesis.cancel();
   if(pendingXp){
     const xp=pendingXp;pendingXp=0;
     st.fun=clamp(st.fun+10+pendingStars*5,0,100);
@@ -1834,7 +1846,7 @@ $('eng').addEventListener('click',e=>{
     else if(a==='saya'){speak(s[2]);if(!Q.solved&&!Q.listened){Q.listened=true;logEng(Q.list[Q.i],'listen');save()}}
     else if(a==='next'){if(Q.i<Q.list.length-1){Q.i++;loadQ()}else finishQuiz()}
     else if(Q.solved||Q.wrong)return;
-    else if(a==='put'){const id=+v;if(Q.placed.includes(id))return;Q.placed.push(id);speak(Q.words[id].replace(/[.,?!]/g,''));sfx.tap();
+    else if(a==='put'){const id=+v;if(Q.placed.includes(id))return;Q.placed.push(id);speak(Q.words[id].replace(/[.,?!]/g,''));
       if(Q.placed.length===Q.words.length)checkAnswer();else renderQuiz()}
     else if(a==='unput'){Q.placed=Q.placed.filter(i=>i!==+v);renderQuiz()}
     else if(a==='clear'){Q.placed=[];renderQuiz()}
