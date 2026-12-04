@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
 <title>뭉이 키우기 - 모션 펫 게임</title>
+<link rel="icon" type="image/png" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
@@ -233,6 +234,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .lv span{display:block;font-size:3.1cqw;color:#ffe58a;margin:.6cqw 0}
 .lv small{display:block;font-size:2.7cqw;opacity:.85;line-height:1.4}
 .lv.on{border-color:#5dffb0;background:rgba(60,255,160,.24)}
+#fsbtn{position:absolute;left:50%;top:29.4cqw;transform:translateX(-50%);display:none;pointer-events:auto;width:11cqw;height:11cqw;border-radius:50%;border:.4cqw solid #fff;background:rgba(20,16,50,.65);color:#fff;font:inherit;font-size:6cqw;line-height:1;cursor:pointer}
+#fsbtn.show{display:block}
+.mgmode #fsbtn{display:none}
 </style>
 </head>
 <body>
@@ -268,6 +272,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
     <div id="tray"></div>
     <button id="engbtn">📚 영어 교실</button>
     <button id="daybtn">🎁 오늘의 선물</button>
+    <button id="fsbtn" title="전체 화면">⛶</button>
     <div id="pop"></div>
     <div id="eng">
       <div class="enghead"><button data-act="back" title="뒤로">←</button><b id="engtitle"></b><button data-act="close" title="닫기">✕</button></div>
@@ -2208,6 +2213,31 @@ $('browsernote').addEventListener('click',e=>{
   if(b.dataset.b==='open')openOutside();else if(b.dataset.b==='copy')copyAddress();else $('browsernote').classList.remove('open');
 });
 if(inAppBrowser()||!window.speechSynthesis)openBrowserNote();
+</script>
+<script>
+"use strict";
+/* ----- 태블릿: 전체 화면 버튼 + 홈 화면에 앱으로 설치 (휴대폰·PC·아이폰 화면은 그대로) ----- */
+(()=>{
+  const ua=navigator.userAgent,ios=/iPhone|iPad|iPod/.test(ua)||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1);
+  const touch=matchMedia('(pointer: coarse)').matches;
+  if(touch&&!ios&&/^https?:/.test(location.protocol)){
+    const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.appendChild(l);
+  }
+})();
+const isTablet=()=>matchMedia('(pointer: coarse)').matches&&Math.min(screen.width,screen.height)>=600;
+const isApp=()=>matchMedia('(display-mode: fullscreen)').matches&&!document.fullscreenElement||matchMedia('(display-mode: standalone)').matches;
+function updateFsBtn(){
+  const b=$('fsbtn'),on=!!document.fullscreenElement;
+  b.classList.toggle('show',!!document.fullscreenEnabled&&isTablet()&&!isApp());
+  b.textContent=on?'✕':'⛶';b.title=on?'전체 화면 끝내기':'전체 화면';
+}
+$('fsbtn').addEventListener('click',()=>{
+  unlock();sfx.pop();
+  const fail=()=>toast('이 브라우저는 전체 화면이 안 돼요');
+  if(document.fullscreenElement)document.exitFullscreen();
+  else document.documentElement.requestFullscreen({navigationUI:'hide'}).catch(fail);
+});
+document.addEventListener('fullscreenchange',updateFsBtn);addEventListener('resize',updateFsBtn);updateFsBtn();
 </script>
 </body>
 </html>
