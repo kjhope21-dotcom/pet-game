@@ -364,6 +364,19 @@ body.soft #banner.go{animation-name:bannerSoft}
 .week.voice.on{border-color:#a9d9bb;background:rgba(130,200,160,.2)}
 .week.voice b{white-space:normal}
 #engbody .ctrl{flex-wrap:wrap}
+#rankbtn{position:absolute;right:3cqw;top:41cqw;pointer-events:auto;border:.4cqw solid #d9c98f;border-radius:4cqw;padding:1.2cqw 3cqw;font:inherit;font-size:4.4cqw;line-height:1.25;color:#fff;text-align:right;cursor:pointer;background:linear-gradient(135deg,#5d7d68,#4a5578);box-shadow:0 1cqw 2.4cqw rgba(10,0,50,.3)}
+#rankbtn small{display:block;font-size:2.8cqw;color:#f2e6bd}
+#rankbtn.ready{border-color:#ffe27a;animation:engpHalf 2.4s ease-in-out infinite}
+.mgmode #rankbtn{display:none}
+.rankrow{display:flex;align-items:center;gap:3cqw;padding:1.3cqw 3cqw;margin-bottom:1.2cqw;border-radius:3.4cqw;border:.4cqw solid rgba(255,255,255,.22);background:rgba(255,255,255,.1);text-align:left}
+.rankrow i{font-style:normal;font-size:6.6cqw}
+.rankrow b{flex:1;font-size:4.2cqw}
+.rankrow small{font-size:3cqw;color:#f2e6bd}
+.rankrow.now{border-color:#ffe27a;background:rgba(255,220,130,.2)}
+.rankrow.lock i{filter:grayscale(.8);opacity:.7}
+.rankbar{height:2.6cqw;border-radius:2cqw;background:rgba(0,0,0,.3);overflow:hidden;margin:2cqw 0}
+.rankbar u{display:block;height:100%;background:linear-gradient(90deg,#8cc9a4,#e6d28a)}
+.shoptabs .pb{padding-left:1cqw;padding-right:1cqw;font-size:3.5cqw;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -399,6 +412,7 @@ body.soft #banner.go{animation-name:bannerSoft}
     <div id="tray"></div>
     <button id="engbtn">📚 영어 교실</button>
     <button id="daybtn">🎁 오늘의 선물</button>
+    <button id="rankbtn" title="내 등급"></button>
     <button id="ep" title="영어 포인트 현황">📘 영어 포인트 <b id="epv">0</b><small id="eptoday"></small></button>
     <button id="fsbtn" title="전체 화면">⛶</button>
     <div id="pop"></div>
@@ -510,6 +524,8 @@ if(!st||typeof st.stage!=='number'){
 // 영어 포인트: 영어 학습으로 모아서 펫을 돌보는 데 씀
 if(st.ep===undefined)st.ep=10;
 const EPCOST={feed:1,wash:3,color:2};
+// 캐릭터: [영어 포인트 값, 필요한 등급]
+const CHARS={bear:[60,0],cat:[60,0],dog:[60,0],bunny:[60,0],penguin:[150,1],fox:[150,1],slime:[300,2],dragon:[300,3]};
 const epPrice=cost=>cost?Math.max(2,Math.ceil(cost/5)):0; // 상점 물건의 포인트 값
 st.epStat=st.epStat||{got:0,used:0,days:{}};
 if(st.sp===undefined)st.sp=st.stage>0?rollSpecies():0;
@@ -1871,6 +1887,40 @@ function distractors(wi,words,n){
 const lp=$('lpet').getContext('2d');
 let eng={view:'home',w:0,u:0},Q=null,engJoy=0,pendingStars=0,pendingXp=0,engToken=0;
 
+/* ----- 승급제 ----- */
+// need: 만들어 본 문장 수, extra: 시험에 섞는 헷갈리는 카드 수
+const RANKS=[{e:'🌰',n:'씨앗',need:0,extra:0},{e:'🌱',n:'새싹',need:20,extra:0},{e:'🌿',n:'잎새',need:60,extra:2},{e:'🌳',n:'나무',need:130,extra:2},{e:'👑',n:'영어왕',need:220,extra:3}];
+const EXAM_N=10,EXAM_PASS=8;
+st.rank=st.rank||0;
+const learnedKeys=()=>Object.keys(st.eng.done).filter(k=>{const[w,i]=k.split('-').map(Number);return WEEKS[w]&&WEEKS[w].s[i]});
+const nextRank=()=>RANKS[st.rank+1];
+const canExam=()=>!!nextRank()&&learnedKeys().length>=nextRank().need;
+function startExam(){
+  if(!canExam())return;openEng();if(!lessonOpen)return;
+  const keys=learnedKeys().sort(()=>Math.random()-.5).slice(0,EXAM_N);
+  Q={list:keys,i:0,review:false,first:0,results:[],earned:0,exam:st.rank+1};eng.view='quiz';loadQ();
+}
+function examCheck(ok,key,s){
+  Q.solved=true;Q.failed=!ok;Q.wrong=false;
+  if(ok){Q.first++;sfx.level();engJoy=1.2;Q.msg='<b style="color:#5dffb0">정답!</b>'}
+  else{sfx.deny();if(!st.eng.review.includes(key))st.eng.review.push(key);Q.msg='괜찮아요, 다음 문제를 풀어요'}
+  renderQuiz();save();
+  const tk=engToken;setTimeout(()=>{if(tk===engToken&&lessonOpen)autoSpeak(s[2])},ok?900:500);
+}
+function finishExam(){
+  eng.view='result';engToken++;
+  const t=Q.exam,r=RANKS[t],pass=Q.first>=Math.min(EXAM_PASS,Q.list.length);
+  let extra;
+  if(pass){
+    st.rank=t;const pt=t*10,coin=t*20;epAdd(pt);coinsAdd(coin);pendingXp+=20*t;pendingStars=3;engJoy=3;sfx.boom();
+    const open=SPECIES.filter(x=>CHARS[x.id][1]===t).map(x=>x.e+' '+x.n);
+    extra=`<p style="font-size:5cqw;color:#7fe9ff">📘 +${pt} · 🪙 +${coin}</p>${open.length?`<p class="mean">캐릭터샵에 새로 열렸어요: ${open.join(', ')}</p>`:''}`;
+  }else{engJoy=.6;sfx.tap();extra=`<p class="mean">${EXAM_PASS}개 이상 맞히면 승급해요.<br>등급은 그대로이고 언제든 다시 볼 수 있어요.<br>틀린 문장은 📒 영어 노트에서 복습해요.</p>`}
+  $('engtitle').textContent='🎖️ 승급 시험 결과';
+  body.innerHTML=`<p style="font-size:16cqw;margin:0">${pass?r.e:'💪'}</p><p style="font-size:6cqw">${pass?`축하해요! <b>${r.n}</b> 등급!`:'아깝지만 잘했어요!'}</p><p style="font-size:4.4cqw">맞힌 문장 ${Q.first} / ${Q.list.length}</p>${extra}<div class="ctrl"><button class="eb" data-act="home">단원 목록</button><button class="eb go" data-act="close">펫에게 가기 🐾</button></div>`;
+  window.rankHud&&rankHud();save();
+}
+
 /* ----- 읽어주기 (브라우저 음성) ----- */
 let lastSaid='',lastSaidAt=0,speakTimer=0;
 const RATES=[{n:'🐢 천천히',v:.75},{n:'😊 보통',v:.92},{n:'🐇 원어민 속도',v:1}];
@@ -2003,6 +2053,7 @@ function reportText(){
   return [`[영어교실 학습 리포트] ${dayKey()}`,
     `만들어 본 문장: ${R.done}/${R.total}`,
     `스스로 맞힌 비율: ${pct(R.t.self,R.t.ok)} (${R.t.self}/${R.t.ok}회)`,
+    `등급: ${RANKS[st.rank].n}`,
     `영어 포인트: 보유 ${st.ep}, 누적 획득 ${st.epStat.got}, 사용 ${st.epStat.used}`,
     `공부한 날: ${R.studyDays}일 / 오답 ${R.t.wrong}, 힌트 ${R.t.hint}, 대답 듣기 ${R.t.listen}`,
     '','[주차별]',
@@ -2027,35 +2078,37 @@ function startQuiz(keys,review){
 }
 function loadQ(){
   const key=Q.list[Q.i],s=sent(key),ans=s[2].split(' ');
-  let diff=st.diff;
+  let diff=Q.exam?1:st.diff;
   if(diff===2&&(muted||!window.speechSynthesis))diff=1; // 소리를 들을 수 없으면 도전 단계로
-  const words=ans.concat(distractors(+key.split('-')[0],ans,DIFFS[diff].extra));
+  const words=ans.concat(distractors(+key.split('-')[0],ans,Q.exam?RANKS[Q.exam].extra:DIFFS[diff].extra));
   let order=words.map((w,i)=>i);
   for(let n=0;n<20;n++){order.sort(()=>Math.random()-.5);if(order.map(i=>words[i]).join(' ')!==s[2])break}
   Object.assign(Q,{words,n:ans.length,diff,order,placed:[],tries:0,listened:false,hinted:false,hint:false,solved:false,wrong:false,
     msg:diff===2?'잘 듣고 대답을 만들어요':diff===1?`필요 없는 카드가 섞여 있어요! (${ans.length}장 사용)`:'아래 카드를 눌러 대답을 만들어요'});
   if(st.diff===2&&diff!==2)Q.msg='소리를 켤 수 없어 🔥 도전으로 풀어요';
+  Q.failed=false;if(Q.exam)Q.msg=`📝 시험! 한 번에 맞혀 보세요 (${Q.i+1}/${Q.list.length})`;
   engToken++;renderQuiz();
   const tk=engToken;setTimeout(()=>{if(tk===engToken&&lessonOpen)autoSpeak(diff===2?s[0]+' '+s[2]:s[0])},350);
 }
 function renderQuiz(){
   const s=sent(Q.list[Q.i]);
-  $('engtitle').textContent=Q.review?'복습하기':`${weekName(eng.w)} · 문장 만들기`;
+  $('engtitle').textContent=Q.exam?`🎖️ ${RANKS[Q.exam].n} 승급 시험`:Q.review?'복습하기':`${weekName(eng.w)} · 문장 만들기`;
   let next=null;
   if(Q.hint&&!Q.solved){const k=Q.placed.length,okSoFar=Q.placed.every((id,n)=>Q.words[id]===Q.words[n]);
     if(okSoFar)next=Q.order.find(id=>!Q.placed.includes(id)&&Q.words[id]===Q.words[k])}
   body.innerHTML=`<div class="epnow">📘 내 포인트 <b>${st.ep}</b> · 이번에 +${Q.earned}</div><div class="dots">${Q.list.map((k,i)=>`<u class="${i<Q.i||(i===Q.i&&Q.solved)?'ok':i===Q.i?'on':''}"></u>`).join('')}</div>
    <div class="qbub"><span style="font-size:8cqw">🐾</span><div><b>${s[0]}</b><small>${Q.diff===2&&!Q.solved?'':s[1]}</small></div><button data-act="sayq">🔊</button></div>
    <div class="mean">${Q.diff===2&&!Q.solved?'🎧 대답을 듣고 만들어요':`내 대답: “${s[3]}”`}</div>
-   <div class="answer ${Q.solved?'good':Q.wrong?'bad':''} ${Q.words.length>8?'many':''}">${Q.placed.map(id=>`<button class="chip" data-act="unput" data-v="${id}">${Q.words[id]}</button>`).join('')}</div>
-   <div class="bank ${Q.words.length>8?'many':''}">${Q.solved?'<p class="big">🎉</p>':Q.order.map(id=>`<button class="chip ${Q.placed.includes(id)?'used':''} ${id===next?'hint':''}" data-act="put" data-v="${id}">${Q.words[id]}</button>`).join('')}</div>
+   <div class="answer ${Q.failed?'bad':Q.solved?'good':Q.wrong?'bad':''} ${Q.words.length>8?'many':''}">${Q.placed.map(id=>`<button class="chip" data-act="unput" data-v="${id}">${Q.words[id]}</button>`).join('')}</div>
+   <div class="bank ${Q.words.length>8?'many':''}">${Q.solved?(Q.failed?`<p>정답: <b>${s[2]}</b></p>`:'<p class="big">🎉</p>'):Q.order.map(id=>`<button class="chip ${Q.placed.includes(id)?'used':''} ${id===next?'hint':''}" data-act="put" data-v="${id}">${Q.words[id]}</button>`).join('')}</div>
    <div class="emsg">${Q.msg}</div>
    <div class="ctrl">${Q.solved
      ?`<button class="eb" data-act="saya">🔊 다시 듣기</button><button class="eb go" data-act="next">${Q.i<Q.list.length-1?'다음 문장 ▶':'결과 보기 ▶'}</button>`
-     :'<button class="eb" data-act="saya">🔊 대답 듣기</button><button class="eb" data-act="hint">💡 힌트</button><button class="eb" data-act="clear">↺ 다시</button>'}</div>`;
+     :Q.exam?'<button class="eb" data-act="clear">↺ 다시 놓기</button>':'<button class="eb" data-act="saya">🔊 대답 듣기</button><button class="eb" data-act="hint">💡 힌트</button><button class="eb" data-act="clear">↺ 다시</button>'}</div>`;
 }
 function checkAnswer(){
   const key=Q.list[Q.i],s=sent(key),made=Q.placed.map(id=>Q.words[id]).join(' ');
+  if(Q.exam){examCheck(made===s[2],key,s);return}
   if(made===s[2]){
     const first=Q.tries===0&&!Q.hinted;
     Q.solved=true;Q.wrong=false;st.eng.done[key]=1;
@@ -2078,6 +2131,7 @@ function checkAnswer(){
   }
 }
 function finishQuiz(){
+  if(Q.exam){finishExam();return}
   eng.view='result';engToken++;engJoy=3;sfx.boom();
   const n=Q.list.length,r=Q.first/n,stars=r>=1?3:r>=.6?2:1;
   let extra='';
@@ -2087,6 +2141,7 @@ function finishQuiz(){
     extra=`<p class="mean">🪙 +${bonus} 코인 · 게임으로 돌아가면 펫이 경험치 ${xp}을 받아요</p>`;
   }
   extra=`<p style="font-size:5cqw;color:#7fe9ff">📘 영어 포인트 +${Q.earned} (지금 ${st.ep})</p>`+extra;
+  if(canExam())extra+=`<button class="eb go" data-act="rank">🎖️ ${nextRank().n} 승급 시험 도전</button>`;
   $('engtitle').textContent='학습 결과';
   body.innerHTML=`<p class="big" style="color:#ffd75a">${Q.review?'💪':'★'.repeat(stars)+'☆'.repeat(3-stars)}</p><p style="font-size:6cqw">${Q.review?'복습 완료!':stars===3?'Excellent!':stars===2?'Very good!':'Good try!'}</p><p style="font-size:4.4cqw">한 번에 맞힌 문장 ${Q.first} / ${n}</p>${extra}<div class="ctrl"><button class="eb" data-act="home">단원 목록</button><button class="eb go" data-act="close">펫에게 가기 🐾</button></div>`;
   save();
@@ -2119,6 +2174,7 @@ $('eng').addEventListener('click',e=>{
   else if(a==='back'){if(eng.view==='home')closeEng();else setView('home')}
   else if(a==='home')setView('home');
   else if(a==='note')setView('note');
+  else if(a==='rank'){closeEng();openRank()}
   else if(a==='report')setView('report');
   else if(a==='voices'){sfx.pop();setView('voice')}
   else if(a==='voice'){st.voice=v;save();const y=body.scrollTop;setView('voice');body.scrollTop=y;lastSaid='';speak(SAMPLE)}
@@ -2155,7 +2211,7 @@ $('eng').addEventListener('click',e=>{
    깜짝 풍선, 영어 단어 잡기 게임
    ===================================================================== */
 const popEl=$('pop');
-let popKind='',shopTab='acc';
+let popKind='',shopTab='sp';
 function openPop(kind,html){
   popKind=kind;closeTray();popEl.innerHTML=`<div class="pbox">${html}</div>`;
   popEl.classList.add('open');popEl.classList.toggle('sheet',kind==='shop');
@@ -2168,17 +2224,46 @@ function shortCoins(){const c=$('coins');c.classList.remove('shake');void c.offs
 st.owned=st.owned||{acc:[0],bg:['meadow']};
 if(!st.owned.acc.includes(st.acc))st.owned.acc.push(st.acc);
 function renderShop(){
-  const acc=shopTab==='acc';
-  const items=acc?ACCS.map((a,i)=>({v:i,e:a?a.e:'🚫',n:a?a.n:'벗기',cost:a?a.cost:0,on:st.acc===i}))
-                 :THEMES.map(t=>({v:t.id,e:t.e,n:t.n,cost:t.cost,on:st.bg===t.id}));
-  const own=st.owned[shopTab];
   const keep=popEl.querySelector('.pbox'),y=keep&&popKind==='shop'?keep.scrollTop:0;
+  let cards;
+  if(shopTab==='sp'){
+    cards=SPECIES.map((x,i)=>{const[price,req]=CHARS[x.id],has=st.dex.includes(i),on=st.sp===i,locked=!has&&st.rank<req;
+      return `<button class="sitem ${on?'on':''} ${locked||(!has&&st.ep<price)?'poor':''}" data-p="buy" data-v="${i}"><i>${x.e}</i><b>${x.n}</b><em>${on?'함께하는 중':has?'바꾸기':locked?`🔒 ${RANKS[req].e}${RANKS[req].n}`:'📘'+price}</em></button>`}).join('');
+  }else{
+    const acc=shopTab==='acc',own=st.owned[shopTab];
+    const items=acc?ACCS.map((a,i)=>({v:i,e:a?a.e:'🚫',n:a?a.n:'벗기',cost:a?a.cost:0,on:st.acc===i}))
+                   :THEMES.map(t=>({v:t.id,e:t.e,n:t.n,cost:t.cost,on:st.bg===t.id}));
+    cards=items.map(it=>{const has=own.includes(it.v)||!it.cost;return `<button class="sitem ${it.on?'on':''} ${!has&&(st.coins<it.cost||st.ep<epPrice(it.cost))?'poor':''}" data-p="buy" data-v="${it.v}"><i>${it.e}</i><b>${it.n}</b><em>${it.on?'사용 중':has?'바꾸기':`📘${epPrice(it.cost)} 🪙${it.cost}`}</em></button>`}).join('');
+  }
   openPop('shop',`<h2>🛍️ 상점 · 📘 ${st.ep} · 🪙 ${st.coins}</h2>
-  <div class="tabs"><button class="pb ${acc?'':'dim'}" data-p="tab" data-v="acc">👑 꾸미기</button><button class="pb ${acc?'dim':''}" data-p="tab" data-v="bg">🏞️ 배경</button><button class="pb go" data-p="close">닫기</button></div>
-  <div class="sgrid">${items.map(it=>{const has=own.includes(it.v)||!it.cost;return `<button class="sitem ${it.on?'on':''} ${!has&&(st.coins<it.cost||st.ep<epPrice(it.cost))?'poor':''}" data-p="buy" data-v="${it.v}"><i>${it.e}</i><b>${it.n}</b><em>${it.on?'사용 중':has?'바꾸기':`📘${epPrice(it.cost)} 🪙${it.cost}`}</em></button>`}).join('')}</div>`);
+  <div class="tabs shoptabs">${[['sp','🐾 캐릭터'],['acc','👑 꾸미기'],['bg','🏞️ 배경']].map(([k,n])=>`<button class="pb ${shopTab===k?'':'dim'}" data-p="tab" data-v="${k}">${n}</button>`).join('')}<button class="pb go" data-p="close">닫기</button></div>
+  <div class="sgrid">${cards}</div>`);
   popEl.querySelector('.pbox').scrollTop=y;
 }
+function cheer(text){
+  pet.vy=-480;pet.air=true;pet.sx=.85;pet.sy=1.25;pet.happy=1.6;sfx.pop();
+  burstEmoji(pet.x,pet.y-130,['✨','⭐','💫'],10,300);ring(pet.x,pet.y-90,'#fff',20,360,.6);say(text,2.4);
+}
+// 캐릭터 바꾸기: 레벨과 성장 단계는 그대로
+function useChar(i){
+  st.hues=st.hues||{};st.hues[st.sp]=st.hue;
+  const x=SPECIES[i];st.sp=i;st.hue=st.hues[i]??Math.round(rnd(x.hue[0],x.hue[1]));
+  pet.flash=1;cheer(`안녕! 나는 ${x.n} ${nameYa(st.name)}!`);save();renderShop();
+}
+function askChar(i){
+  const x=SPECIES[i],[price,req]=CHARS[x.id];
+  if(st.rank<req){toast(`🔒 ${RANKS[req].n} 등급이 되면 열려요`);sfx.deny();return}
+  if(needEp(price))return;
+  openPop('char',`<h2>${x.e} ${x.n}을(를) 데려올까요?</h2><p class="eprule">📘 <b>${price}</b> 포인트를 써요 (지금 ${st.ep})<br>레벨과 성장 단계는 그대로예요.</p>
+  <div class="row"><button class="pb dim" data-p="backshop">아니요</button><button class="pb go" data-p="getchar" data-v="${i}">데려오기</button></div>`);
+}
+function getChar(i){
+  const price=CHARS[SPECIES[i].id][0];
+  if(st.dex.includes(i)||st.ep<price)return;
+  epUse(price);st.dex.push(i);st.bought=(st.bought||0)+1;sfx.coin();confetti(pet.x,pet.y-120,50);useChar(i);
+}
 function buy(v){
+  if(shopTab==='sp'){const i=+v;if(i===st.sp)return;st.dex.includes(i)?useChar(i):askChar(i);return}
   const acc=shopTab==='acc',val=acc?+v:v,item=acc?ACCS[val]:THEMES.find(t=>t.id===val),cost=item?item.cost:0,own=st.owned[shopTab];
   if(!own.includes(val)){
     if(needEp(epPrice(cost)))return;
@@ -2186,9 +2271,7 @@ function buy(v){
     st.coins-=cost;epUse(epPrice(cost));own.push(val);if(cost){st.bought=(st.bought||0)+1;sfx.coin()}
   }
   if(acc)st.acc=val;else st.bg=val;
-  pet.vy=-480;pet.air=true;pet.sx=.85;pet.sy=1.25;pet.happy=1.6;sfx.pop();
-  burstEmoji(pet.x,pet.y-130,['✨','⭐','💫'],10,300);ring(pet.x,pet.y-90,'#fff',20,360,.6);
-  say(acc?(val?'어울려요? 😆':'원래대로~'):`우와, ${item.n}! 🤩`,2);save();renderShop();
+  cheer(acc?(val?'어울려요? 😆':'원래대로~'):`우와, ${item.n}! 🤩`);save();renderShop();
 }
 function openShop(){unlock();if(!canAct())return;if(st.sleeping)wake(true);sfx.pop();renderShop()}
 
@@ -2218,6 +2301,21 @@ function afterIntro(){
   else if(st.att.last!==dayKey()){const r=attend();renderDay(r)}
 }
 $('ep').addEventListener('click',()=>{unlock();if(mg||evo||window.lessonOpen)return;sfx.pop();st.epIntro=1;openEpInfo()});
+
+/* ----- 등급 ----- */
+function rankHud(){
+  const r=RANKS[st.rank],n=nextRank(),have=learnedKeys().length;
+  const html=`${r.e} ${r.n}<small>${!n?'최고 등급!':canExam()?'📝 승급 시험 가능':`다음까지 ${n.need-have}문장`}</small>`;
+  const b=$('rankbtn');if(b.innerHTML!==html)b.innerHTML=html;b.classList.toggle('ready',canExam());
+}
+function openRank(){
+  const have=learnedKeys().length,n=nextRank();
+  openPop('rank',`<h2>🎖️ 내 영어 등급</h2>
+  ${RANKS.map((r,i)=>`<div class="rankrow ${i===st.rank?'now':''} ${i>st.rank?'lock':''}"><i>${r.e}</i><b>${r.n}</b><small>${i<=st.rank?(i===st.rank?'지금 등급':'통과 ✔'):`문장 ${r.need}개 + 시험`}</small></div>`).join('')}
+  ${n?`<div class="rankbar"><u style="width:${Math.min(100,have/n.need*100)}%"></u></div><p class="eprule">만들어 본 문장 <b>${have} / ${n.need}</b><br>시험 ${EXAM_N}문제 중 <b>${EXAM_PASS}개</b> 맞히면 ${n.e} ${n.n}!</p>`:'<p class="eprule">모든 등급을 통과했어요! 👑</p>'}
+  <div class="row"><button class="pb dim" data-p="close">닫기</button>${canExam()?'<button class="pb go" data-p="exam">📝 승급 시험 보기</button>':'<button class="pb go" data-p="goeng">📚 영어 교실 가기</button>'}</div>`);
+}
+$('rankbtn').addEventListener('click',()=>{unlock();if(mg||evo||window.lessonOpen)return;sfx.pop();openRank()});
 
 /* ----- 펫 이름 ----- */
 function openName(){
@@ -2466,6 +2564,9 @@ popEl.addEventListener('click',e=>{
   else if(a==='openlevel'){sfx.pop();openLevel()}
   else if(a==='comfort'){st.comfort=soft()?0:1;applyComfort();save();sfx.pop();renderDay()}
   else if(a==='goeng'){closePop();openEng()}
+  else if(a==='exam'){closePop();startExam()}
+  else if(a==='getchar')getChar(+v)
+  else if(a==='backshop'){sfx.pop();renderShop()}
   else if(a==='epok'){closePop();sfx.pop();setTimeout(afterIntro,400)}
   else if(a==='listen'){closePop();startWord(true)}
   else if(a==='word'){closePop();startWord()}
@@ -2473,7 +2574,7 @@ popEl.addEventListener('click',e=>{
 popEl.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&!e.isComposing&&popKind==='name')setName()});
 
 function dayDot(){const d=today();$('daybtn').classList.toggle('dot',st.att.last!==d.k||d.done.length<3)}
-setInterval(()=>{dayDot();checkBadges()},1500);dayDot();
+setInterval(()=>{dayDot();checkBadges();rankHud()},1500);dayDot();rankHud();
 // 처음에는 단계부터 고르고, 그 뒤에 출석 선물
 setTimeout(()=>{
   if(window.popOpen||window.lessonOpen||mg||evo||dexOpen)return;
