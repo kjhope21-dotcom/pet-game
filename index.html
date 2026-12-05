@@ -377,6 +377,15 @@ body.soft #banner.go{animation-name:bannerSoft}
 .rankbar{height:2.6cqw;border-radius:2cqw;background:rgba(0,0,0,.3);overflow:hidden;margin:2cqw 0}
 .rankbar u{display:block;height:100%;background:linear-gradient(90deg,#8cc9a4,#e6d28a)}
 .shoptabs .pb{padding-left:1cqw;padding-right:1cqw;font-size:3.5cqw;white-space:nowrap}
+/* ----- 이어서 하기 ----- */
+.resume{display:flex;align-items:center;gap:3cqw;width:100%;text-align:left;margin:0 0 2cqw;padding:1.8cqw 3cqw;border-radius:4cqw;border:.4cqw solid #a9d9bb;background:rgba(110,180,140,.34);color:#fff;font:inherit;cursor:pointer}
+.resume:active{transform:scale(.97)}
+.resume i{font-style:normal;font-size:5.4cqw}
+.resume b{display:block;font-size:4.2cqw}
+.resume small{display:block;font-size:3cqw;opacity:.92}
+.week small mark{background:#ffe08a;color:#4a3b10;border-radius:1.6cqw;padding:0 1.2cqw}
+.controw .eb.go{flex:2}
+.contnote{text-align:center;margin:1.4cqw 0 0}
 </style>
 </head>
 <body>
@@ -1993,17 +2002,22 @@ function drawLessonPet(){
 
 /* ----- 화면 ----- */
 const body=$('engbody');
+function startButtons(w){
+  const p=st.eng.prog[w],n=WEEKS[w].s.length;
+  if(!begun(p))return '<button class="eb go" data-act="start">문장 만들기 ▶</button>';
+  return `<div class="ctrl controw"><button class="eb" data-act="start">처음부터</button><button class="eb go" data-act="cont">${p.i>=n?'결과 보기':`이어서 만들기 (${p.i+1}/${n})`} ▶</button></div><p class="rnote contnote">이어서 하면 ${DIFFS[p.diff].n} 단계로 계속해요</p>`;
+}
 function setView(v){
   eng.view=v;engToken++;$('eng').classList.toggle('rep',v==='report');
   const W1=WEEKS[eng.w];
   if(v==='home'){
     $('engtitle').textContent=`${uTitle(eng.u)} · ${UNITS[eng.u].ko}`;
-    body.innerHTML=`<div class="gtabs">${GRADES.map((g,i)=>`<button class="${gradeOf(eng.u)===i?'on':''}" data-act="grade" data-v="${i}">${g.n}</button>`).join('')}</div><div class="utabs">${GRADES[gradeOf(eng.u)].units.map(i=>{const u=UNITS[i],got=[0,1,2,3,4].reduce((a,k)=>a+(st.eng.stars[i*5+k]||0),0);return `<button class="utab ${i===eng.u?'on':''}" data-act="unit" data-v="${i}"><b>${gradeOf(i)===2?'도전':'Unit '+unitNo(i)}</b><small>${u.en}</small><em>★ ${got}/15</em></button>`}).join('')}</div>`
-      +WEEKS.slice(eng.u*5,eng.u*5+5).map((u,k)=>{const i=eng.u*5+k;return `<button class="week" data-act="week" data-v="${i}"><i>${u.e}</i><div><b>Week ${k+1}. ${u.theme}</b><small>${u.ko} · ${u.words.map(w=>w[0]).join(', ')}</small></div><em>${'★'.repeat(st.eng.stars[i]||0)}${'☆'.repeat(3-(st.eng.stars[i]||0))}</em></button>`}).join('')
+    body.innerHTML=resumeButton()+`<div class="gtabs">${GRADES.map((g,i)=>`<button class="${gradeOf(eng.u)===i?'on':''}" data-act="grade" data-v="${i}">${g.n}</button>`).join('')}</div><div class="utabs">${GRADES[gradeOf(eng.u)].units.map(i=>{const u=UNITS[i],got=[0,1,2,3,4].reduce((a,k)=>a+(st.eng.stars[i*5+k]||0),0);return `<button class="utab ${i===eng.u?'on':''}" data-act="unit" data-v="${i}"><b>${gradeOf(i)===2?'도전':'Unit '+unitNo(i)}</b><small>${u.en}</small><em>★ ${got}/15</em></button>`}).join('')}</div>`
+      +WEEKS.slice(eng.u*5,eng.u*5+5).map((u,k)=>{const i=eng.u*5+k;return `<button class="week" data-act="week" data-v="${i}"><i>${u.e}</i><div><b>Week ${k+1}. ${u.theme}</b><small>${begun(st.eng.prog[i])?`<mark>⏸ ${Math.min(st.eng.prog[i].i,u.s.length)}/${u.s.length}</mark> `:''}${u.ko} · ${u.words.map(w=>w[0]).join(', ')}</small></div><em>${'★'.repeat(st.eng.stars[i]||0)}${'☆'.repeat(3-(st.eng.stars[i]||0))}</em></button>`}).join('')
       +`<div class="ctrl"><button class="eb" data-act="note">📒 영어 노트${st.eng.review.length?` (복습 ${st.eng.review.length})`:''}</button><button class="eb" data-act="report">📊 학습 리포트</button><button class="eb" data-act="voices">🗣️ 목소리</button></div>`;
   }else if(v==='words'){
     $('engtitle').textContent=`${weekName(eng.w)} · 단어`;
-    body.innerHTML=`<p class="mean" style="margin:0 0 2.4cqw;font-size:3.8cqw">카드를 눌러 소리를 듣고 따라 말해보세요!</p><div class="wgrid">${W1.words.map((w,i)=>`<button class="wcard" data-act="word" data-v="${i}"><i>${w[2]}</i><b>${w[0]}</b><small>${w[1]}</small></button>`).join('')}</div><div class="diffs">${DIFFS.map((d,i)=>`<button class="${st.diff===i?'on':''}" data-act="diff" data-v="${i}">${d.n}<small>문장당 📘${d.first}</small></button>`).join('')}</div><button class="eb go" data-act="start">문장 만들기 ▶</button>`;
+    body.innerHTML=`<p class="mean" style="margin:0 0 2.4cqw;font-size:3.8cqw">카드를 눌러 소리를 듣고 따라 말해보세요!</p><div class="wgrid">${W1.words.map((w,i)=>`<button class="wcard" data-act="word" data-v="${i}"><i>${w[2]}</i><b>${w[0]}</b><small>${w[1]}</small></button>`).join('')}</div><div class="diffs">${DIFFS.map((d,i)=>`<button class="${st.diff===i?'on':''}" data-act="diff" data-v="${i}">${d.n}<small>문장당 📘${d.first}</small></button>`).join('')}</div>`+startButtons(eng.w);
   }else if(v==='voice'){
     $('engtitle').textContent='🗣️ 영어 목소리';body.innerHTML=voiceView();
   }else if(v==='report'){
@@ -2072,20 +2086,65 @@ function copyReport(){
   if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>toast('리포트를 복사했어요 📋'),manual);else manual();
 }
 
+/* ----- 이어서 하기 ----- */
+// prog[주차]: i=다음에 풀 문장, first=한 번에 맞힌 수, earned=이번에 번 점수, diff=난이도, cur=풀던 문장의 시도 기록
+st.eng.prog=st.eng.prog||{};
+const weekKeys=w=>WEEKS[w].s.map((s,i)=>w+'-'+i);
+function keepPos(){
+  if(!Q||Q.review||Q.exam)return;
+  st.eng.prog[eng.w]={i:Q.i+(Q.solved?1:0),first:Q.first,earned:Q.earned,diff:Q.d,cur:Q.solved?null:{tries:Q.tries,hinted:Q.hinted,listened:Q.listened}};
+  st.eng.last={w:eng.w};save();
+}
+const begun=p=>!!p&&(p.i>0||!!(p.cur&&(p.cur.tries||p.cur.hinted||p.cur.listened)));
+function nextWeek(w){
+  if(w%5<4)return w+1;
+  const k=ORDER.indexOf(Math.floor(w/5));
+  return k>=0&&k<ORDER.length-1?ORDER[k+1]*5:null;
+}
+function resumeInfo(){
+  const l=st.eng.last;if(!l||!WEEKS[l.w])return null;
+  const p=st.eng.prog[l.w];
+  if(p)return{w:l.w,t:'이어서 하기',d:p.i>=WEEKS[l.w].s.length?'결과 보기':`${p.i+1}번째 문장부터`};
+  if(!l.done)return{w:l.w,t:'이어서 하기',d:'단어 보기부터'};
+  const x=nextWeek(l.w);if(x===null)return null;
+  const q=st.eng.prog[x];
+  return{w:x,t:'다음 공부하기',d:q?`${q.i+1}번째 문장부터`:'단어 보기부터'};
+}
+function resumeButton(){
+  const r=resumeInfo();
+  return r?`<button class="resume" data-act="resume"><i>▶</i><div><b>${r.t}</b><small>${weekName(r.w)} · ${r.d}</small></div></button>`:'';
+}
+function resumeStudy(){
+  const r=resumeInfo();if(!r)return;
+  eng.w=r.w;eng.u=Math.floor(r.w/5);window.setLevel&&setLevel(eng.u);sfx.pop();
+  if(st.eng.prog[r.w])resumeQuiz(r.w);else{st.eng.last={w:r.w};save();setView('words')}
+}
+function resumeQuiz(w){
+  const p=st.eng.prog[w];eng.w=w;
+  const list=weekKeys(w),n=list.length;
+  Q={list,i:Math.min(p.i,n-1),review:false,first:p.first,results:[],earned:p.earned,d:p.diff};eng.view='quiz';
+  st.eng.last={w};
+  if(p.i>=n){Q.diff=p.diff;finishQuiz();return}
+  loadQ();
+  if(p.cur){Object.assign(Q,p.cur);Q.hint=Q.hinted||Q.tries>=2;renderQuiz()}
+  keepPos();
+}
+
 /* ----- 문장 만들기 ----- */
 function startQuiz(keys,review){
-  Q={list:keys,i:0,review,first:0,results:[],earned:0};eng.view='quiz';loadQ();
+  Q={list:keys,i:0,review,first:0,results:[],earned:0,d:review?undefined:st.diff};eng.view='quiz';loadQ();keepPos();
 }
 function loadQ(){
   const key=Q.list[Q.i],s=sent(key),ans=s[2].split(' ');
-  let diff=Q.exam?1:st.diff;
+  const want=Q.d===undefined?st.diff:Q.d;
+  let diff=Q.exam?1:want;
   if(diff===2&&(muted||!window.speechSynthesis))diff=1; // 소리를 들을 수 없으면 도전 단계로
   const words=ans.concat(distractors(+key.split('-')[0],ans,Q.exam?RANKS[Q.exam].extra:DIFFS[diff].extra));
   let order=words.map((w,i)=>i);
   for(let n=0;n<20;n++){order.sort(()=>Math.random()-.5);if(order.map(i=>words[i]).join(' ')!==s[2])break}
   Object.assign(Q,{words,n:ans.length,diff,order,placed:[],tries:0,listened:false,hinted:false,hint:false,solved:false,wrong:false,
     msg:diff===2?'잘 듣고 대답을 만들어요':diff===1?`필요 없는 카드가 섞여 있어요! (${ans.length}장 사용)`:'아래 카드를 눌러 대답을 만들어요'});
-  if(st.diff===2&&diff!==2)Q.msg='소리를 켤 수 없어 🔥 도전으로 풀어요';
+  if(!Q.exam&&want===2&&diff!==2)Q.msg='소리를 켤 수 없어 🔥 도전으로 풀어요';
   Q.failed=false;if(Q.exam)Q.msg=`📝 시험! 한 번에 맞혀 보세요 (${Q.i+1}/${Q.list.length})`;
   engToken++;renderQuiz();
   const tk=engToken;setTimeout(()=>{if(tk===engToken&&lessonOpen)autoSpeak(diff===2?s[0]+' '+s[2]:s[0])},350);
@@ -2116,14 +2175,14 @@ function checkAnswer(){
     if(first){Q.first++;st.eng.review=st.eng.review.filter(k=>k!==key)}
     const c=(first?3:2)+Q.diff,pt=DIFFS[Q.diff][first?'first':'retry'];coinsAdd(c);epAdd(pt);Q.earned+=pt;
     Q.msg=`<b style="color:#5dffb0">Great job! 정답이에요!</b> 📘+${pt} 🪙+${c}<br><small>소리를 듣고 큰 소리로 따라 말해보세요</small>`;
-    engJoy=1.8;sfx.level();renderQuiz();
+    engJoy=1.8;sfx.level();renderQuiz();keepPos();
     const tk=engToken;setTimeout(()=>{if(tk===engToken&&lessonOpen)autoSpeak(s[2])},900);
     save();
   }else{
     Q.tries++;Q.wrong=true;logEng(key,'wrong');if(!st.eng.review.includes(key))st.eng.review.push(key);
     if(Q.tries>=2){Q.hint=true}
     Q.msg=Q.tries>=2?'반짝이는 카드를 눌러보세요 💡':'아까워요! 순서를 다시 생각해 볼까요?';
-    sfx.deny();renderQuiz();save();
+    sfx.deny();renderQuiz();keepPos();save();
     const tk=engToken,idx=Q.i;
     setTimeout(()=>{if(tk!==engToken||!Q||Q.i!==idx||Q.solved)return;
       let n=0;while(n<Q.placed.length&&Q.words[Q.placed[n]]===Q.words[n])n++;
@@ -2138,6 +2197,7 @@ function finishQuiz(){
   if(!Q.review){
     st.eng.stars[eng.w]=Math.max(st.eng.stars[eng.w]||0,stars);
     const bonus=stars*3,xp=10+stars*5,eb=stars*(Q.diff+1);coinsAdd(bonus);epAdd(eb);Q.earned+=eb;pendingXp+=xp;pendingStars=stars;
+    delete st.eng.prog[eng.w];st.eng.last={w:eng.w,done:1};
     extra=`<p class="mean">🪙 +${bonus} 코인 · 게임으로 돌아가면 펫이 경험치 ${xp}을 받아요</p>`;
   }
   extra=`<p style="font-size:5cqw;color:#7fe9ff">📘 영어 포인트 +${Q.earned} (지금 ${st.ep})</p>`+extra;
@@ -2182,23 +2242,25 @@ $('eng').addEventListener('click',e=>{
   else if(a==='copy')copyReport();
   else if(a==='grade'){eng.u=gradeUnit(+v);window.setLevel&&setLevel(eng.u);sfx.pop();setView('home')}
   else if(a==='unit'){eng.u=+v;window.setLevel&&setLevel(eng.u);sfx.pop();setView('home')}
-  else if(a==='week'){eng.w=+v;sfx.pop();setView('words')}
+  else if(a==='week'){eng.w=+v;if(!(st.eng.last&&st.eng.prog[st.eng.last.w])){st.eng.last={w:eng.w};save()}sfx.pop();setView('words')}
+  else if(a==='resume')resumeStudy();
+  else if(a==='cont'){sfx.pop();resumeQuiz(eng.w)}
   else if(a==='word'){speak(WEEKS[eng.w].words[+v][0]);b.classList.add('heard');engJoy=.6}
   else if(a==='diff'){st.diff=+v;save();sfx.pop();setView('words')}
-  else if(a==='start')startQuiz(WEEKS[eng.w].s.map((s,i)=>eng.w+'-'+i),false);
+  else if(a==='start')startQuiz(weekKeys(eng.w),false);
   else if(a==='review')startQuiz(st.eng.review.slice(0,8),true);
   else if(a==='say')speak(sent(v)[2]);
   else if(Q&&eng.view==='quiz'){
     const s=sent(Q.list[Q.i]);
     if(a==='sayq')speak(s[0]);
-    else if(a==='saya'){speak(s[2]);if(!Q.solved&&!Q.listened&&Q.diff!==2){Q.listened=true;logEng(Q.list[Q.i],'listen');save()}}
+    else if(a==='saya'){speak(s[2]);if(!Q.solved&&!Q.listened&&Q.diff!==2){Q.listened=true;logEng(Q.list[Q.i],'listen');keepPos();save()}}
     else if(a==='next'){if(Q.i<Q.list.length-1){Q.i++;loadQ()}else finishQuiz()}
     else if(Q.solved||Q.wrong)return;
     else if(a==='put'){const id=+v;if(Q.placed.includes(id))return;Q.placed.push(id);speak(Q.words[id].replace(/[.,?!]/g,''));
       if(Q.placed.length===Q.n)checkAnswer();else renderQuiz()}
     else if(a==='unput'){Q.placed=Q.placed.filter(i=>i!==+v);renderQuiz()}
     else if(a==='clear'){Q.placed=[];renderQuiz()}
-    else if(a==='hint'){if(!Q.hinted)logEng(Q.list[Q.i],'hint');Q.hint=true;Q.hinted=true;save();
+    else if(a==='hint'){if(!Q.hinted)logEng(Q.list[Q.i],'hint');Q.hint=true;Q.hinted=true;keepPos();save();
       let n=0;while(n<Q.placed.length&&Q.words[Q.placed[n]]===Q.words[n])n++;Q.placed.length=n;
       Q.msg='반짝이는 카드를 눌러보세요 💡';renderQuiz()}
   }
