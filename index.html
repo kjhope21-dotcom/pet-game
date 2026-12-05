@@ -414,7 +414,7 @@ body.soft #banner.go{animation-name:bannerSoft}
     <div id="hint"></div>
     <div id="dock">
       <button class="btn" id="b_feed"  style="--c1:#ffb24d;--c2:#ff7a2f;--c3:#c4531a;--d:0s"><i>🍖</i>밥주기<u>📘1</u></button>
-      <button class="btn" id="b_play"  style="--c1:#7d8cff;--c2:#5148f0;--c3:#3329b0;--d:.3s"><i>🎮</i>놀기<u>📘2</u></button>
+      <button class="btn" id="b_play"  style="--c1:#7d8cff;--c2:#5148f0;--c3:#3329b0;--d:.3s"><i>🎮</i>놀기<u>📘+</u></button>
       <button class="btn" id="b_wash"  style="--c1:#59d8ff;--c2:#1f9fe6;--c3:#126fa8;--d:.6s"><i>🛁</i>씻기기<u>📘3</u></button>
       <button class="btn" id="b_sleep" style="--c1:#a07cff;--c2:#6b3fe0;--c3:#4724a8;--d:.9s"><i>😴</i><span id="sleeplbl">재우기</span></button>
       <button class="btn" id="b_color" style="--c1:#ff8ad4;--c2:#e0409d;--c3:#a02a72;--d:1.2s"><i>🎨</i>염색 <small>🪙5</small><u>📘2</u></button>
@@ -509,7 +509,7 @@ if(!st||typeof st.stage!=='number'){
 }
 // 영어 포인트: 영어 학습으로 모아서 펫을 돌보는 데 씀
 if(st.ep===undefined)st.ep=10;
-const EPCOST={feed:1,wash:3,star:2,color:2};
+const EPCOST={feed:1,wash:3,color:2};
 const epPrice=cost=>cost?Math.max(2,Math.ceil(cost/5)):0; // 상점 물건의 포인트 값
 st.epStat=st.epStat||{got:0,used:0,days:{}};
 if(st.sp===undefined)st.sp=st.stage>0?rollSpecies():0;
@@ -666,7 +666,7 @@ function updateHud(){
   if($('tray').classList.contains('open'))renderTray();
   let h='';
   if(st.stage===0)h=st.taps===0?'알을 톡톡 눌러주세요! 👆':`톡톡! ${st.taps}/8`;
-  else if(mg&&mg.state==='play')h=mg.mode==='word'?'← → 드래그로 맞는 단어를 받아요!':'← → 드래그로 별을 받아요!';
+  else if(mg&&mg.state==='play')h=mg.listen?'🎧 위를 누르면 다시 들려요':'← → 드래그로 맞는 단어를 받아요!';
   setTxt('hint',h);
 }
 function epBump(c){const e=$('ep');e.classList.remove('bump','shake');void e.offsetWidth;e.classList.add(c)}
@@ -808,12 +808,6 @@ function doPlay(){
   if(st.energy<15){refuse('너무 피곤해요… 😪');return}
   sfx.pop();openPlay();
 }
-function startStar(){
-  if(needEp(EPCOST.star))return;epUse(EPCOST.star);
-  dropFoods();closeTray();
-  mg={state:'play',t:20,total:20,score:0,combo:0,best:0,items:[],sp:.5,tx:pet.x,el:0,show:0,coins:0,count:3};
-  pet.hops=0;pet.dance=0;banner('별을 받아요!','💣은 피하기!');sfx.level();
-}
 function doWash(){
   unlock();if(!canAct())return;if(st.sleeping)wake(true);
   if(st.clean>92){refuse('아직 깨끗해요! ✨');return}
@@ -852,7 +846,7 @@ cv.addEventListener('pointerdown',e=>{
   Object.assign(ptr,{x:p.x,y:p.y,down:true,sx:p.x,sy:p.y,drag:false,vx:0,vy:0,lx:p.x,ly:p.y,lt:performance.now(),hit:hitPet(p)});
   cv.setPointerCapture(e.pointerId);
   ring(p.x,p.y,'rgba(255,255,255,.8)',6,70,.35);
-  if(mg){if(mg.state==='result'&&mg.rt>.8){mg=null}else if(mg.state==='play'){mg.tx=clamp(p.x,70,W-70)}}
+  if(mg){if(mg.state==='result'&&mg.rt>.8){mg=null}else if(mg.state==='play'){if(mg.listen&&p.y<262){lastSaid='';speak(mg.target[0])}else mg.tx=clamp(p.x,70,W-70)}}
 });
 cv.addEventListener('pointermove',e=>{
   const p=gpos(e);ptr.x=p.x;ptr.y=p.y;
@@ -1024,57 +1018,7 @@ function updateFoods(dt){
 }
 
 /* =====================  미니게임  ===================== */
-function updateMg(dt){
-  if(mg.mode==='word'){updateWord(dt);return}
-  const m=mg,R=sizeOf();m.el+=dt;
-  if(m.state==='play'){
-    if(m.count>0){m.count-=dt;return}
-    m.t-=dt;m.sp-=dt;
-    if(m.sp<=0){
-      m.sp=Math.max(.26,.62-m.el*.012);
-      const r=Math.random();
-      m.items.push({x:rnd(60,W-60),y:-40,vy:rnd(270,380)+m.el*9,rot:0,vr:rnd(-4,4),type:r<.14?'gem':r<.34?'bomb':'star'});
-    }
-    for(let i=m.items.length-1;i>=0;i--){
-      const it=m.items[i];it.y+=it.vy*dt;it.rot+=it.vr*dt;
-      if(Math.random()<.6)add({type:'dot',x:it.x+rnd(-8,8),y:it.y-14,life:.35,size:rnd(3,7),vy:-30,color:it.type==='bomb'?'rgba(255,120,80,.8)':it.type==='gem'?'rgba(120,230,255,.9)':'rgba(255,230,120,.9)'});
-      const inX=Math.abs(it.x-pet.x)<78*R,inY=it.y>pet.y-175*R&&it.y<pet.y-35*R;
-      if(inX&&inY){
-        m.items.splice(i,1);
-        if(it.type==='bomb'){
-          m.combo=0;m.score=Math.max(0,m.score-2);m.t-=2;shake=16;whiteFlash=.35;pet.vrot=10;pet.sx=1.3;pet.sy=.7;
-          burstEmoji(it.x,it.y,['💥','🔥'],6,350);ring(it.x,it.y,'#ff7a4d',20,300,.5);sfx.bomb();textFx(pet.x,pet.y-200,'-2초!','#ff6b6b',48);
-        }else{
-          m.combo++;m.best=Math.max(m.best,m.combo);
-          const pts=(it.type==='gem'?3:1)*(1+Math.floor(m.combo/5));m.score+=pts;
-          pet.sx=1.15;pet.sy=.88;pet.happy=.5;
-          sparks(it.x,it.y,it.type==='gem'?14:7,it.type==='gem'?'#7fe9ff':'#ffe27a',300);
-          textFx(it.x,it.y-30,'+'+pts,it.type==='gem'?'#8cf0ff':'#fff2a0',40+Math.min(m.combo,20));
-          if(m.combo%5===0){ring(pet.x,pet.y-100,'#ffe27a',20,380,.6);punch(.03,4);textFx(pet.x,pet.y-240,m.combo+' COMBO!','#ff9de6',46)}
-          sfx.star(m.combo);
-        }
-      }else if(it.y>GROUND+20){
-        m.items.splice(i,1);
-        if(it.type!=='bomb'){if(m.combo>2)sfx.bad();m.combo=0;dust(it.x,GROUND,.3)}
-      }
-    }
-    // 스피드라인
-    if(Math.random()<.7)add({type:'line',x:rnd(0,W),y:-30,vy:rnd(900,1500),life:.7,size:rnd(1,3),len:rnd(40,90),color:'rgba(255,255,255,.18)'});
-    if(m.t<=0)endMg();
-  }else if(m.state==='result'){
-    m.rt+=dt;
-    if(m.rt>6)mg=null;
-  }
-}
-function endMg(){
-  const m=mg;m.state='result';m.rt=0;m.items=[];
-  m.coins=Math.floor(m.score*.8);
-  coinsAdd(m.coins);st.fun=clamp(st.fun+Math.min(60,10+m.score*2.5),0,100);st.energy=clamp(st.energy-12,0,100);
-  gainXp(Math.floor(5+m.score*1.2));
-  confetti(W/2,420,70,640);sfx.level();pet.vy=-700;pet.air=true;pet.happy=3;
-  say(m.score>=25?'최고예요!! 🏆':m.score>=10?'재밌었어요! 😆':'다음엔 더 잘할래요!',3);
-  ev('star',m.score);
-}
+function updateMg(dt){updateWord(dt)}
 
 /* =====================  틱  ===================== */
 let moodT=0;
@@ -1467,42 +1411,7 @@ function drawFoods(){
     const g=ctx.createRadialGradient(0,0,4,0,0,50);g.addColorStop(0,'rgba(255,240,170,.55)');g.addColorStop(1,'rgba(255,240,170,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,50,0,7);ctx.fill();
     ctx.font=`58px ${EMOJI}`;ctx.fillText(f.e,0,0);ctx.restore()}
 }
-function drawMg(){
-  if(!mg)return;if(mg.mode==='word'){drawWord();return}const m=mg;
-  ctx.textAlign='center';ctx.textBaseline='middle';
-  if(m.state==='play'){
-    for(const it of m.items){
-      ctx.save();ctx.translate(it.x,it.y);ctx.rotate(it.rot);
-      const col=it.type==='bomb'?'255,110,70':it.type==='gem'?'120,230,255':'255,226,110';
-      const g=ctx.createRadialGradient(0,0,6,0,0,56);g.addColorStop(0,`rgba(${col},.6)`);g.addColorStop(1,`rgba(${col},0)`);
-      ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,56,0,7);ctx.fill();
-      const sc=1+Math.sin(time*10+it.x)*.07;ctx.scale(sc,sc);
-      ctx.font=`56px ${EMOJI}`;ctx.fillText(it.type==='bomb'?'💣':it.type==='gem'?'💎':'⭐',0,0);ctx.restore();
-    }
-    // 타이머 + 점수
-    const p=clamp(m.t/m.total,0,1);
-    ctx.save();ctx.translate(W/2,262);
-    ctx.fillStyle='rgba(0,0,0,.4)';ctx.beginPath();ctx.roundRect(-190,-9,380,18,9);ctx.fill();
-    const tg=ctx.createLinearGradient(-190,0,190,0);tg.addColorStop(0,'#ff6b8a');tg.addColorStop(1,p<.3?'#ff4d4d':'#ffd54a');
-    ctx.fillStyle=tg;ctx.beginPath();ctx.roundRect(-190,-9,380*p,18,9);ctx.fill();
-    ctx.font=`58px ${FONT}`;ctx.lineWidth=9;ctx.strokeStyle='rgba(50,20,90,.7)';ctx.lineJoin='round';
-    ctx.strokeText('⭐ '+m.score,0,56);ctx.fillStyle='#fff';ctx.fillText('⭐ '+m.score,0,56);
-    if(m.combo>=2){ctx.font=`${34+Math.min(m.combo,20)}px ${FONT}`;ctx.fillStyle=`hsl(${(time*300)%360},100%,70%)`;ctx.strokeText(m.combo+' COMBO',0,112);ctx.fillText(m.combo+' COMBO',0,112)}
-    ctx.restore();
-    if(m.count>0){const n=Math.ceil(m.count),f=m.count%1;ctx.save();ctx.translate(W/2,420);ctx.scale(1+f*.6,1+f*.6);ctx.globalAlpha=1-(1-f)*.6;ctx.font=`190px ${FONT}`;ctx.lineWidth=16;ctx.strokeStyle='#5b2bd0';ctx.strokeText(n,0,0);ctx.fillStyle='#fff';ctx.fillText(n,0,0);ctx.restore()}
-  }else{
-    const p=Math.min(1,m.rt/.5);
-    ctx.save();ctx.fillStyle=`rgba(10,5,40,${.55*p})`;ctx.fillRect(0,0,W,H);
-    ctx.translate(W/2,330);ctx.scale(easeBack(p),easeBack(p));
-    ctx.fillStyle='rgba(255,255,255,.96)';ctx.strokeStyle='#7a3cff';ctx.lineWidth=7;ctx.beginPath();ctx.roundRect(-210,-130,420,300,36);ctx.fill();ctx.stroke();
-    ctx.fillStyle='#5b2bd0';ctx.font=`58px ${FONT}`;ctx.fillText(m.score>=25?'🏆 대단해요!':m.score>=10?'🎉 잘했어요!':'😊 수고했어요!',0,-72);
-    const cs=Math.floor(Math.min(1,m.rt/1.2)*m.score);
-    ctx.font=`46px ${FONT}`;ctx.fillStyle='#3a2a66';
-    ctx.fillText('⭐ 점수  '+cs,0,-6);ctx.fillText('🔥 최고 콤보  '+m.best,0,50);ctx.fillStyle='#d98a00';ctx.fillText('🪙 +'+m.coins+'  코인',0,106);
-    ctx.restore();
-    if(m.rt>.8){ctx.save();ctx.globalAlpha=.6+.4*Math.sin(time*6);ctx.fillStyle='#fff';ctx.font=`32px ${FONT}`;ctx.fillText('화면을 터치하면 계속해요',W/2,560);ctx.restore()}
-  }
-}
+function drawMg(){if(mg)drawWord()}
 function drawEvoRays(){
   if(!evo)return;const p=clamp(evo.t/evo.dur,0,1);
   ctx.save();ctx.translate(pet.x,pet.y-90);ctx.globalCompositeOperation='lighter';
@@ -2284,7 +2193,7 @@ function buy(v){
 function openShop(){unlock();if(!canAct())return;if(st.sleeping)wake(true);sfx.pop();renderShop()}
 
 /* ----- 영어 포인트 안내 ----- */
-const epRules=()=>`<p class="eprule"><b>모으기</b> 📚 문장 1개 📘1~4 · 🔤 단어 3개 📘1<br><b>쓰기</b> 🍖 ${EPCOST.feed} · ⭐ ${EPCOST.star} · 🎨 ${EPCOST.color} · 🛁 ${EPCOST.wash} · 🛍️ 2부터<br>😴 재우기 · 쓰다듬기 · 단어 잡기는 무료</p>`;
+const epRules=()=>`<p class="eprule"><b>모으기</b> 📚 문장 1개 📘1~4 · 🔤🎧 영어 게임 📘<br><b>쓰기</b> 🍖 ${EPCOST.feed} · 🎨 ${EPCOST.color} · 🛁 ${EPCOST.wash} · 🛍️ 2부터<br>😴 재우기 · 쓰다듬기 · 영어 게임은 무료</p>`;
 // 보유 / 오늘 / 누적 + 최근 7일에 모은 포인트
 function epBoard(){
   const t=epDay(),days=[...Array(7)].map((_,n)=>{const d=new Date();d.setDate(d.getDate()-6+n);return {l:n===6?'오늘':`${d.getMonth()+1}/${d.getDate()}`,v:(st.epStat.days[dayKey(d)]||{}).got||0}});
@@ -2329,7 +2238,7 @@ const MISSIONS=[
  {id:'feed',e:'🍎',n:'먹이 3번 주기',goal:3,r:6},
  {id:'wash',e:'🛁',n:'깨끗이 씻겨주기',goal:1,r:5},
  {id:'pet',e:'💖',n:'10번 쓰다듬기',goal:10,r:5},
- {id:'star',e:'⭐',n:'별 받기 게임 하기',goal:1,r:8},
+ {id:'listen',e:'🎧',n:'듣고 잡기에서 3개 맞히기',goal:3,r:10},
  {id:'word',e:'🔤',n:'단어 잡기에서 5개 맞히기',goal:5,r:10},
  {id:'eng',e:'📚',n:'영어 문장 3개 완성하기',goal:3,r:12},
 ];
@@ -2337,9 +2246,11 @@ function today(){
   const k=dayKey();
   if(!st.daily||st.daily.k!==k){
     const n=Math.floor(new Date().setHours(12,0,0,0)/864e5);
-    const care=['feed','wash','pet','star'];
+    const care=['feed','wash','pet','listen'];
     st.daily={k,ids:[care[n%4],n%2?'eng':'word',care[(n+2)%4]],p:{},done:[],bonus:false};
   }
+  // 예전에 있던 별 받기 미션은 듣고 잡기로 바꿈
+  st.daily.ids=st.daily.ids.map(id=>id==='star'?'listen':id);
   return st.daily;
 }
 st.att=st.att||{last:'',streak:0,total:0};
@@ -2360,11 +2271,11 @@ const BADGES=[
  {id:'s50',e:'📚',n:'문장 50개',t:()=>engDone()>=50},
  {id:'sall',e:'🎓',n:'문장 전부',t:()=>engDone()>=WEEKS.reduce((a,w)=>a+w.s.length,0)},
  {id:'word',e:'🔤',n:'단어왕 10개',t:()=>(st.bestWord||0)>=10},
- {id:'star',e:'🌟',n:'별 30점',t:()=>(st.bestStar||0)>=30},
+ {id:'ear',e:'🎧',n:'듣기왕 10개',t:()=>(st.bestListen||0)>=10},
  {id:'week',e:'🔥',n:'7일 연속',t:()=>st.att.streak>=7},
  {id:'shop',e:'🛍️',n:'쇼핑 3번',t:()=>(st.bought||0)>=3},
 ];
-st.badges=st.badges||[];
+st.badges=(st.badges||[]).filter(id=>BADGES.some(b=>b.id===id));
 function checkBadges(){
   if(mg||evo||window.popOpen||dexOpen)return;
   const b=BADGES.find(b=>!st.badges.includes(b.id)&&b.t());if(!b)return;
@@ -2386,14 +2297,14 @@ $('daybtn').addEventListener('click',()=>{unlock();if(mg||evo||window.lessonOpen
 
 window.onEv=function(name,val=1){
   if(name==='hatch'){setTimeout(()=>{if(!window.popOpen&&!window.lessonOpen&&!dexOpen&&!mg&&!evo&&st.stage>0)openName()},3600);return}
-  if(name==='star')st.bestStar=Math.max(st.bestStar||0,val);
+  if(name==='listen')st.bestListen=Math.max(st.bestListen||0,val);
   if(name==='word')st.bestWord=Math.max(st.bestWord||0,val);
   if(name==='wash')rainbow=9;
   const d=today();
   if(!d.ids.includes(name)||d.done.includes(name))return;
   const m=MISSIONS.find(x=>x.id===name);
   // 단어 미션은 한 판에서 맞힌 개수, 나머지는 횟수를 누적
-  d.p[name]=name==='word'?Math.max(d.p[name]||0,val):(d.p[name]||0)+1;
+  d.p[name]=name==='word'||name==='listen'?Math.max(d.p[name]||0,val):(d.p[name]||0)+1;
   if(d.p[name]>=m.goal){
     d.done.push(name);coinsAdd(m.r);toast(`🎯 미션 성공: ${m.n} 🪙+${m.r}`);sfx.coin();
     if(d.done.length===3&&!d.bonus){d.bonus=true;coinsAdd(20);setTimeout(()=>{banner('미션 완료!','보너스 🪙+20');confetti(W/2,380,80,640);sfx.level()},900)}
@@ -2451,17 +2362,21 @@ function pickLevel(u){
 }
 function openPlay(){
   openPop('play',`<h2>🎮 무슨 놀이 할까?</h2>
-  <button class="gamecard" data-p="star"><i>⭐</i><div><b>별 받기</b><small>별은 받고 폭탄은 피해요 · 📘${EPCOST.star} 사용</small></div></button>
-  <button class="gamecard" data-p="word"><i>🔤</i><div><b>영어 단어 잡기</b><small>뜻에 맞는 단어를 받아요 · 무료, 📘 모으기</small></div></button>
+  <button class="gamecard" data-p="word"><i>🔤</i><div><b>뜻 보고 잡기</b><small>뜻에 맞는 영어 단어를 받아요</small></div></button>
+  <button class="gamecard" data-p="listen"><i>🎧</i><div><b>듣고 잡기</b><small>발음을 듣고 단어를 받아요 · 📘 더 많이</small></div></button>
   <div class="unitpick"><button class="pb" data-p="unit" data-v="-1">◀</button><span>단어 범위: ${uTitle(st.wordUnit)}<br>${UNITS[st.wordUnit].ko}</span><button class="pb" data-p="unit" data-v="1">▶</button></div>
   <div class="row"><button class="pb dim" data-p="close">닫기</button></div>`);
 }
 const LANES=[105,270,435];
-function startWord(){
+// 발음이 같은 낱말은 듣고 잡기에서 함께 나오지 않게 함
+const SAME=[['two','too','to'],['here','hear'],['there','their'],['one','won'],['be','bee'],['see','sea'],['no','know'],['for','four'],['write','right'],['by','buy'],['wood','would'],['our','hour'],['new','knew'],['eight','ate']];
+const soundsSame=(a,b)=>SAME.some(g=>g.includes(a.toLowerCase())&&g.includes(b.toLowerCase()));
+function startWord(listen){
+  if(listen&&(muted||!window.speechSynthesis)){if(!window.speechSynthesis&&window.openBrowserNote)openBrowserNote();else toast('소리를 켜면 할 수 있어요 🔊');sfx.deny();return}
   dropFoods();closeTray();
   const pool=WEEKS.slice(st.wordUnit*5,st.wordUnit*5+5).flatMap(w=>w.words);
-  mg={mode:'word',state:'play',t:45,total:45,score:0,combo:0,best:0,items:[],sp:0,tx:pet.x,el:0,coins:0,count:3,pool,target:null,bag:[],since:0,learned:[],say:0};
-  nextTarget();pet.hops=0;pet.dance=0;banner('단어를 받아요!','뜻에 맞는 영어 단어!');sfx.level();
+  mg={mode:'word',state:'play',t:45,total:45,score:0,combo:0,best:0,items:[],sp:0,tx:pet.x,el:0,coins:0,count:3,pool,target:null,bag:[],since:0,learned:[],say:0,listen:!!listen};
+  nextTarget();pet.hops=0;pet.dance=0;banner(listen?'잘 들어 봐요!':'단어를 받아요!',listen?'들리는 단어를 받아요':'뜻에 맞는 영어 단어!');sfx.level();
 }
 function nextTarget(){
   const m=mg;if(!m.bag.length)m.bag=[...m.pool].sort(()=>Math.random()-.5);
@@ -2472,12 +2387,12 @@ window.updateWord=function(dt){
   if(m.state==='result'){m.rt+=dt;if(m.rt>12)mg=null;return}
   if(m.count>0){m.count-=dt;return}
   m.t-=dt;m.sp-=dt;
-  if(m.say>0){m.say-=dt;if(m.say<=0)autoSpeak(m.target[0])}
+  if(m.say>0){m.say-=dt;if(m.say<=0){autoSpeak(m.target[0]);if(m.listen)m.say=4}} // 듣고 잡기는 4초마다 다시 들려줌
   if(m.sp<=0){
     m.sp=Math.max(.75,1.15-m.el*.008);
     const used=m.items.filter(i=>i.y<400).map(i=>i.x),free=LANES.filter(x=>!used.includes(x));
     const right=m.since>=2||(m.since>=1&&Math.random()<.4);
-    const others=m.pool.filter(w=>w[0]!==m.target[0]&&w[1]!==m.target[1]);
+    const others=m.pool.filter(w=>w[0]!==m.target[0]&&w[1]!==m.target[1]&&!(m.listen&&soundsSame(w[0],m.target[0])));
     const w=right?m.target:pick(others);m.since=right?0:m.since+1;
     m.items.push({x:pick(free.length?free:LANES),y:300,vy:rnd(125,145)+m.el*1.4,w,ph:rnd(0,7)});
   }
@@ -2498,11 +2413,11 @@ window.updateWord=function(dt){
   if(m.t<=0)endWord();
 };
 function endWord(){
-  const m=mg;m.state='result';m.rt=0;m.items=[];m.coins=m.score*2;m.ep=Math.floor(m.score/3);
+  const m=mg;m.state='result';m.rt=0;m.items=[];m.coins=m.score*2;m.ep=Math.floor(m.score/(m.listen?2:3));
   coinsAdd(m.coins);epAdd(m.ep);st.fun=clamp(st.fun+Math.min(60,10+m.score*5),0,100);st.energy=clamp(st.energy-10,0,100);
   gainXp(5+m.score*3);confetti(W/2,420,70,640);sfx.level();pet.vy=-700;pet.air=true;pet.happy=3;
   say(m.score>=10?'영어 박사님! 🏆':m.score>=5?'단어를 잘 아네요! 😆':'같이 또 해봐요!',3);
-  window.onEv('word',m.score);
+  window.onEv(m.listen?'listen':'word',m.score);
 }
 window.drawWord=function(){
   const m=mg;ctx.textAlign='center';ctx.textBaseline='middle';ctx.lineJoin='round';
@@ -2516,17 +2431,17 @@ window.drawWord=function(){
     }
     ctx.save();
     ctx.fillStyle='rgba(30,18,80,.9)';ctx.strokeStyle='#ffe27a';ctx.lineWidth=5;ctx.beginPath();ctx.roundRect(60,150,420,104,30);ctx.fill();ctx.stroke();
-    ctx.font=`54px ${EMOJI}`;ctx.fillStyle='#fff';ctx.fillText(m.target[2],118,203);
-    ctx.font=`40px ${FONT}`;ctx.fillText(m.target[1],300,188,290);
-    ctx.font=`22px ${FONT}`;ctx.fillStyle='#ffe27a';ctx.fillText(`⭐ ${m.score}개   ·   남은 시간 ${Math.max(0,Math.ceil(m.t))}초`,300,231,300);
+    ctx.font=`54px ${EMOJI}`;ctx.fillStyle='#fff';ctx.fillText(m.listen?'🎧':m.target[2],118,203);
+    ctx.font=`40px ${FONT}`;ctx.fillText(m.listen?'눌러서 다시 듣기 🔊':m.target[1],300,188,290);
+    ctx.font=`22px ${FONT}`;ctx.fillStyle='#ffe27a';ctx.fillText(`✅ ${m.score}개   ·   남은 시간 ${Math.max(0,Math.ceil(m.t))}초`,300,231,300);
     ctx.restore();
     if(m.count>0){const n=Math.ceil(m.count),f=m.count%1;ctx.save();ctx.translate(W/2,430);ctx.scale(1+f*.6,1+f*.6);ctx.globalAlpha=1-(1-f)*.6;ctx.font=`190px ${FONT}`;ctx.lineWidth=16;ctx.strokeStyle='#5b2bd0';ctx.strokeText(n,0,0);ctx.fillStyle='#fff';ctx.fillText(n,0,0);ctx.restore()}
   }else{
     const p=Math.min(1,m.rt/.5),list=m.learned.slice(-5);
     ctx.save();ctx.fillStyle=`rgba(10,5,40,${.6*p})`;ctx.fillRect(0,0,W,H);ctx.translate(W/2,400);ctx.scale(easeBack(p),easeBack(p));
     ctx.fillStyle='rgba(255,255,255,.97)';ctx.strokeStyle='#14a86a';ctx.lineWidth=7;ctx.beginPath();ctx.roundRect(-220,-230,440,480,36);ctx.fill();ctx.stroke();
-    ctx.fillStyle='#0b7449';ctx.font=`52px ${FONT}`;ctx.fillText(m.score>=10?'🏆 영어 박사!':m.score>=5?'🎉 잘했어요!':'😊 수고했어요!',0,-172);
-    ctx.fillStyle='#3a2a66';ctx.font=`40px ${FONT}`;ctx.fillText(`맞힌 단어 ${m.score}개`,0,-106);ctx.fillStyle='#d98a00';ctx.fillText(`🪙 +${m.coins} 코인 · 📘 +${m.ep}`,0,-56);
+    ctx.fillStyle='#0b7449';ctx.font=`52px ${FONT}`;ctx.fillText(m.score>=10?(m.listen?'🏆 듣기 박사!':'🏆 영어 박사!'):m.score>=5?'🎉 잘했어요!':'😊 수고했어요!',0,-172);
+    ctx.fillStyle='#3a2a66';ctx.font=`40px ${FONT}`;ctx.fillText(`맞힌 단어 ${m.score}개`,0,-106);ctx.fillStyle='#d98a00';ctx.fillText(`📘 +${m.ep} · 🪙 +${m.coins} 코인`,0,-56);
     ctx.fillStyle='#3a2a66';ctx.font=`28px ${FONT}`;
     list.forEach((w,i)=>ctx.fillText(`${w[2]} ${w[0]} · ${w[1]}`,0,10+i*44,400));
     if(!list.length)ctx.fillText('다음에는 꼭 맞혀 봐요!',0,60);
@@ -2552,7 +2467,7 @@ popEl.addEventListener('click',e=>{
   else if(a==='comfort'){st.comfort=soft()?0:1;applyComfort();save();sfx.pop();renderDay()}
   else if(a==='goeng'){closePop();openEng()}
   else if(a==='epok'){closePop();sfx.pop();setTimeout(afterIntro,400)}
-  else if(a==='star'){closePop();startStar()}
+  else if(a==='listen'){closePop();startWord(true)}
   else if(a==='word'){closePop();startWord()}
 });
 popEl.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&!e.isComposing&&popKind==='name')setName()});
