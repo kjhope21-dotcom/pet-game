@@ -1533,15 +1533,15 @@ addEventListener('pointerup',firstGreet,true);addEventListener('keydown',firstGr
 <script>
 "use strict";
 /* =====================================================================
-   영어 교실 - Unit 1 (Getting to Know Us), Unit 2 (Our Community), Unit 3 (Changes Over Time), Unit 4 (Animals Everywhere), Unit 5 (Figure It Out), Unit 6 (Together We Can!), 도전 단계(긴 문장, 게임 자체 구성), 2학년 Unit 1
+   영어 교실 - Unit 1 (Getting to Know Us), Unit 2 (Our Community), Unit 3 (Changes Over Time), Unit 4 (Animals Everywhere), Unit 5 (Figure It Out), Unit 6 (Together We Can!), 도전 단계(긴 문장, 게임 자체 구성), 2학년 Unit 1·2
    주차 주제와 빈출 단어는 McGraw Hill Wonders 1학년 구성표를 참고했고,
    질문/대답 문장은 이 게임용으로 새로 만든 것입니다.
    문장 형식: [펫의 질문, 질문 뜻, 아이가 만들 대답, 대답 뜻]
    ===================================================================== */
 // 주차는 단원 순서대로 5개씩 이어 붙임 (저장 기록의 번호가 유지되도록 뒤에만 추가)
-const UNITS=[{en:'Getting to Know Us',ko:'나를 알아가기'},{en:'Our Community',ko:'우리 동네'},{en:'Changes Over Time',ko:'시간과 변화'},{en:'Animals Everywhere',ko:'동물 세상'},{en:'Figure It Out',ko:'알아내 보자'},{en:'Together We Can!',ko:'함께라면 할 수 있어'},{en:'Challenge: Long Sentences',ko:'도전! 긴 문장'},{en:'Families and Friends',ko:'가족과 친구'}];
+const UNITS=[{en:'Getting to Know Us',ko:'나를 알아가기'},{en:'Our Community',ko:'우리 동네'},{en:'Changes Over Time',ko:'시간과 변화'},{en:'Animals Everywhere',ko:'동물 세상'},{en:'Figure It Out',ko:'알아내 보자'},{en:'Together We Can!',ko:'함께라면 할 수 있어'},{en:'Challenge: Long Sentences',ko:'도전! 긴 문장'},{en:'Families and Friends',ko:'가족과 친구'},{en:'Animal Friends',ko:'동물 친구들'}];
 // 학년 탭에 보여 주는 단원 번호. 새 단원은 UNITS·WEEKS 뒤에 붙이고 여기에 번호를 추가
-const GRADES=[{n:'🌱 1학년',units:[0,1,2,3,4,5]},{n:'🌿 2학년',units:[7]},{n:'🔥 도전',units:[6]}];
+const GRADES=[{n:'🌱 1학년',units:[0,1,2,3,4,5]},{n:'🌿 2학년',units:[7,8]},{n:'🔥 도전',units:[6]}];
 const ORDER=GRADES.flatMap(g=>g.units);
 const gradeOf=u=>Math.max(0,GRADES.findIndex(g=>g.units.includes(u)));
 const unitNo=u=>GRADES[gradeOf(u)].units.indexOf(u)+1;
@@ -1842,7 +1842,7 @@ const WEEKS=[
   words:[['ball','공','⚽'],['blue','파란','🔵'],['both','둘 다','👫'],['help','돕다','🤝'],['why','왜','❓'],['yellow','노란','🟡']],
   s:[["Where does your family live?","너희 가족은 어디에 사니?","My family lives in a big city.","우리 가족은 큰 도시에 살아."],
      ["Why do you help your mom?","왜 엄마를 도와드리니?","I help because I love my mom.","엄마를 사랑해서 도와드려."],
-     ["What color is your ball?","네 공은 무슨 색이니?","My ball is blue and yellow.","내 공은 파란색과 노란색이야."],
+     ["What color is your ball?","네 공은 무슨 색이니?","My ball is blue with yellow stars.","내 공은 파란색에 노란 별이 있어."],
      ["Do both of your parents work?","부모님 두 분 다 일하시니?","Yes, both of them work hard.","응, 두 분 다 열심히 일하셔."],
      ["Where do you put your shoes?","신발은 어디에 두니?","I put my shoes by the door.","신발을 문 옆에 둬."],
      ["Is there a park near your home?","집 근처에 공원이 있니?","Yes, there is a big park nearby.","응, 근처에 큰 공원이 있어."]]},
@@ -1878,6 +1878,47 @@ const WEEKS=[
      ["Who understands you the best?","누가 너를 가장 잘 이해하니?","My grandfather understands me the best.","할아버지가 나를 가장 잘 이해하셔."],
      ["What number of plates do we need?","접시가 몇 개 필요하니?","We need four plates for dinner.","저녁에 접시 네 개가 필요해."],
      ["How does your dad go to work?","아빠는 어떻게 출근하시니?","He goes to work by bus.","버스를 타고 출근하셔."]]},
+ /* ----- 2학년 Unit 2 (주제와 빈출 단어는 Wonders 2학년 참고, 문장은 새로 만듦) ----- */
+ {e:'🐣',theme:'Baby Animals',ko:'아기 동물',
+  words:[['because','왜냐하면','🔗'],['cold','추운','🥶'],['family','가족','👪'],['know','알다','🧠'],['picture','사진, 그림','🖼️'],['took','(사진을) 찍었다','📸']],
+  s:[["What can the baby duck do?","아기 오리는 무엇을 할 수 있니?","It is small, but it swims well.","작지만 헤엄을 잘 쳐."],
+     ["Why does the baby bear stay close?","아기 곰은 왜 가까이 있니?","It is cold, and it wants its mom.","추워서 엄마를 찾아."],
+     ["Do you know this baby animal?","이 아기 동물을 아니?","Yes, I know it is a puppy.","응, 강아지인 걸 알아."],
+     ["Why do you like this picture?","왜 이 사진을 좋아하니?","I like it because the kitten is sleeping.","아기 고양이가 자고 있어서 좋아."],
+     ["Did you take a picture of the lamb?","아기 양의 사진을 찍었니?","Yes, I took one at the farm.","응, 농장에서 한 장 찍었어."],
+     ["Does a baby turtle live with its family?","아기 거북은 가족과 함께 사니?","No, it lives alone, but it is brave.","아니, 혼자 살지만 용감해."]]},
+ {e:'🐸',theme:'Baby Animals Grow',ko:'자라는 아기 동물',
+  words:[['change','변하다','🔄'],['cheer','응원하다','📣'],['fall','넘어지다','🍂'],['five','다섯','5️⃣'],['should','~해야 한다','☝️'],['their','그들의','👥']],
+  s:[["How does a tadpole change?","올챙이는 어떻게 변하니?","It grows legs and turns into a frog.","다리가 자라서 개구리가 돼."],
+     ["Can the baby horse walk well?","아기 말은 잘 걷니?","It can fall, but it gets up again.","넘어지기도 하지만 다시 일어나."],
+     ["How many chicks do you see?","병아리가 몇 마리 보이니?","I see five chicks next to their mom.","엄마 옆에 병아리 다섯 마리가 보여."],
+     ["What should the little bird do?","아기 새는 어떻게 해야 하니?","It should try again and not give up.","포기하지 말고 다시 해 봐야 해."],
+     ["Where do the penguins keep their eggs?","펭귄은 알을 어디에 두니?","They keep their eggs on their feet.","발 위에 알을 올려 둬."],
+     ["How do you help the baby panda?","아기 판다를 어떻게 돕니?","I cheer for it when it climbs.","올라갈 때 응원해 줘."]]},
+ {e:'🐢',theme:'Animals in Stories',ko:'이야기 속 동물',
+  words:[['almost','거의','🤏'],['saw','보았다','👀'],['under','~아래에','⬇️'],['pull','당기다','🪢'],['food','음식','🍽️'],['straight','곧장','➡️']],
+  s:[["What did the fox see in the story?","이야기에서 여우는 무엇을 보았니?","The fox saw some grapes in the tree.","여우는 나무에서 포도를 보았어."],
+     ["Who won the race?","누가 경주에서 이겼니?","The turtle was slow, but he won.","거북은 느렸지만 이겼어."],
+     ["What did the rabbit do?","토끼는 무엇을 했니?","He sat under a tree and fell asleep.","나무 아래에 앉아서 잠이 들었어."],
+     ["Did the mouse help the lion?","생쥐가 사자를 도왔니?","Yes, he was small, but he helped.","응, 작았지만 도와줬어."],
+     ["How did the ant go home?","개미는 어떻게 집에 갔니?","The ant walked straight home with some food.","개미는 음식을 들고 곧장 집에 갔어."],
+     ["Did the dog pull out the turnip?","개는 순무를 뽑았니?","He pulled hard and almost got it out.","세게 당겨서 거의 뽑을 뻔했어."]]},
+ {e:'📖',theme:'Lessons from Stories',ko:'이야기의 교훈',
+  words:[['early','일찍','🌅'],['learn','배우다','🎓'],['start','시작하다','🚦'],['try','노력하다','💪'],['these','이것들','👇'],['walk','걷다','🚶']],
+  s:[["What did you learn from the turtle?","거북에게서 무엇을 배웠니?","I learned to keep going and never stop.","멈추지 않고 계속하는 것을 배웠어."],
+     ["Why was the bird so happy?","새는 왜 그렇게 기뻤니?","She got up early and found a worm.","일찍 일어나서 벌레를 찾았어."],
+     ["When did the race start?","경주는 언제 시작했니?","It started early, and everyone came to watch.","일찍 시작했고 모두가 구경하러 왔어."],
+     ["What are these animals doing?","이 동물들은 무엇을 하고 있니?","They walk together and talk about the story.","함께 걸으며 이야기에 대해 말하고 있어."],
+     ["Will you try to be like the ant?","개미처럼 되려고 노력할 거니?","Yes, I will work hard and save food.","응, 열심히 일하고 음식을 모을 거야."],
+     ["Is the wolf in the story kind?","이야기 속 늑대는 친절하니?","No, he is not, and he tells lies.","아니, 친절하지 않고 거짓말을 해."]]},
+ {e:'🌻',theme:'Animals in Poems',ko:'시 속의 동물',
+  words:[['bird','새','🐦'],['field','들판','🌾'],['flower','꽃','🌼'],['grow','자라다','🌱'],['light','빛','💡'],['ready','준비된','✅']],
+  s:[["Where is the bird in the poem?","시에서 새는 어디에 있니?","The bird sits on a flower and sings.","새가 꽃 위에 앉아 노래해."],
+     ["What can you see in the field?","들판에서 무엇이 보이니?","I see a horse that runs very fast.","아주 빠르게 달리는 말이 보여."],
+     ["What happens to the leaves in fall?","가을에 나뭇잎은 어떻게 되니?","They turn orange and fall to the ground.","주황색으로 변해서 땅에 떨어져."],
+     ["How far can the butterfly fly?","나비는 얼마나 멀리 날 수 있니?","It can fly far, but it needs rest.","멀리 날 수 있지만 쉬어야 해."],
+     ["When is the baby owl ready to fly?","아기 부엉이는 언제 날 준비가 되니?","It waits until its wings grow strong.","날개가 튼튼해질 때까지 기다려."],
+     ["What do the fireflies do at night?","반딧불이는 밤에 무엇을 하니?","They make a little light and dance.","작은 빛을 내며 춤춰."]]},
 ];
 var lessonOpen=false;
 st.eng=Object.assign({stars:{},done:{},review:[]},st.eng||{});
@@ -1885,7 +1926,7 @@ if(st.diff===undefined)st.diff=0;
 // first: 한 번에 맞힘, retry: 다시 해서 맞힘, extra: 헷갈리는 카드 수
 const DIFFS=[{n:'😊 기본',first:2,retry:1,extra:0},{n:'🔥 도전',first:3,retry:2,extra:2},{n:'🎧 듣기 고수',first:4,retry:2,extra:3}];
 const bare=w=>w.replace(/[.,?!]/g,'');
-const SWAPPABLE=['a','an','the','my','your','his','her','our','their','this','that','some','very','can','will'];
+const SWAPPABLE=['a','an','the','my','your','his','her','our','their','this','that','some','very','can','will','and','but'];
 // 같은 단원의 다른 문장에서 헷갈리는 카드를 고름 (바꿔 써도 말이 되는 낱말은 제외)
 function distractors(wi,words,n){
   const have=words.map(w=>bare(w).toLowerCase()),u=Math.floor(wi/5);
