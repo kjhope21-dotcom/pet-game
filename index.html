@@ -250,8 +250,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .diffs button small{display:block;font-size:2.7cqw;color:#7fe9ff;margin-top:.3cqw}
 .diffs button.on{border-color:#ffe27a;background:rgba(255,200,60,.3)}
 .bank.many .chip,.answer.many .chip{font-size:4.5cqw;padding:1.7cqw 2.8cqw}
-.utab:nth-child(7){grid-column:1/-1}
-.lv:nth-child(7){grid-column:1/-1}
+.utab:only-child{grid-column:1/-1}
+.lv:only-child{grid-column:1/-1}
+.gtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4cqw;margin-bottom:2cqw}
+.gtabs button{border:.5cqw solid rgba(255,255,255,.3);border-radius:5cqw;background:rgba(255,255,255,.1);color:#fff;font:inherit;font-size:3.8cqw;padding:1.6cqw 0;cursor:pointer}
+.gtabs button.on{border-color:#fff;background:linear-gradient(180deg,#ffbd3d,#f2711c)}
 .eprule{font-size:3.8cqw;line-height:1.85;margin:0 0 3cqw}
 /* ----- 선명한 색감 ----- */
 #badge,.stat,#coins,#mute,#dexbtn{background:linear-gradient(180deg,rgba(78,62,170,.9),rgba(30,20,80,.88));box-shadow:inset 0 .4cqw 0 rgba(255,255,255,.28),0 1cqw 2.4cqw rgba(10,0,50,.35)}
@@ -1471,13 +1474,22 @@ addEventListener('pointerup',firstGreet,true);addEventListener('keydown',firstGr
 <script>
 "use strict";
 /* =====================================================================
-   영어 교실 - Unit 1 (Getting to Know Us), Unit 2 (Our Community), Unit 3 (Changes Over Time), Unit 4 (Animals Everywhere), Unit 5 (Figure It Out), Unit 6 (Together We Can!), Unit 7 (도전: 긴 문장, 게임 자체 구성)
+   영어 교실 - Unit 1 (Getting to Know Us), Unit 2 (Our Community), Unit 3 (Changes Over Time), Unit 4 (Animals Everywhere), Unit 5 (Figure It Out), Unit 6 (Together We Can!), 도전 단계(긴 문장, 게임 자체 구성), 2학년 Unit 1
    주차 주제와 빈출 단어는 McGraw Hill Wonders 1학년 구성표를 참고했고,
    질문/대답 문장은 이 게임용으로 새로 만든 것입니다.
    문장 형식: [펫의 질문, 질문 뜻, 아이가 만들 대답, 대답 뜻]
    ===================================================================== */
 // 주차는 단원 순서대로 5개씩 이어 붙임 (저장 기록의 번호가 유지되도록 뒤에만 추가)
-const UNITS=[{en:'Getting to Know Us',ko:'나를 알아가기'},{en:'Our Community',ko:'우리 동네'},{en:'Changes Over Time',ko:'시간과 변화'},{en:'Animals Everywhere',ko:'동물 세상'},{en:'Figure It Out',ko:'알아내 보자'},{en:'Together We Can!',ko:'함께라면 할 수 있어'},{en:'Challenge: Long Sentences',ko:'도전! 긴 문장'}];
+const UNITS=[{en:'Getting to Know Us',ko:'나를 알아가기'},{en:'Our Community',ko:'우리 동네'},{en:'Changes Over Time',ko:'시간과 변화'},{en:'Animals Everywhere',ko:'동물 세상'},{en:'Figure It Out',ko:'알아내 보자'},{en:'Together We Can!',ko:'함께라면 할 수 있어'},{en:'Challenge: Long Sentences',ko:'도전! 긴 문장'},{en:'Families and Friends',ko:'가족과 친구'}];
+// 학년 탭에 보여 주는 단원 번호. 새 단원은 UNITS·WEEKS 뒤에 붙이고 여기에 번호를 추가
+const GRADES=[{n:'🌱 1학년',units:[0,1,2,3,4,5]},{n:'🌿 2학년',units:[7]},{n:'🔥 도전',units:[6]}];
+const ORDER=GRADES.flatMap(g=>g.units);
+const gradeOf=u=>Math.max(0,GRADES.findIndex(g=>g.units.includes(u)));
+const unitNo=u=>GRADES[gradeOf(u)].units.indexOf(u)+1;
+const uTitle=u=>gradeOf(u)===2?'도전 단계':`${gradeOf(u)+1}학년 Unit ${unitNo(u)}`;
+const uShort=u=>gradeOf(u)===2?'도전':`${gradeOf(u)+1}-${unitNo(u)}`;
+// 그 학년에서 마지막으로 고른 단원
+const gradeUnit=g=>{const u=(st.lastU||{})[g];return GRADES[g].units.includes(u)?u:GRADES[g].units[0]};
 const WEEKS=[
  /* ----- Unit 1 ----- */
  {e:'🏫',theme:'At School',ko:'학교에서',
@@ -1766,6 +1778,47 @@ const WEEKS=[
      ["Can we make dinner together?","함께 저녁을 만들까?","Yes, I will wash the vegetables first.","응, 내가 먼저 채소를 씻을게."],
      ["What do you say to your teacher?","선생님께 뭐라고 말하니?","I say thank you for teaching me.","가르쳐 주셔서 감사하다고 말해."],
      ["Who can help the lost puppy?","누가 길 잃은 강아지를 도울 수 있니?","We can help the puppy find its home.","우리가 강아지가 집을 찾게 도울 수 있어."]]},
+ /* ----- 2학년 Unit 1 (주제와 빈출 단어는 Wonders 2학년 참고, 문장은 새로 만듦) ----- */
+ {e:'🌏',theme:'Families Around the World',ko:'세계의 가족',
+  words:[['ball','공','⚽'],['blue','파란','🔵'],['both','둘 다','👫'],['help','돕다','🤝'],['why','왜','❓'],['yellow','노란','🟡']],
+  s:[["Where does your family live?","너희 가족은 어디에 사니?","My family lives in a big city.","우리 가족은 큰 도시에 살아."],
+     ["Why do you help your mom?","왜 엄마를 도와드리니?","I help because I love my mom.","엄마를 사랑해서 도와드려."],
+     ["What color is your ball?","네 공은 무슨 색이니?","My ball is blue and yellow.","내 공은 파란색과 노란색이야."],
+     ["Do both of your parents work?","부모님 두 분 다 일하시니?","Yes, both of them work hard.","응, 두 분 다 열심히 일하셔."],
+     ["Where do you put your shoes?","신발은 어디에 두니?","I put my shoes by the door.","신발을 문 옆에 둬."],
+     ["Is there a park near your home?","집 근처에 공원이 있니?","Yes, there is a big park nearby.","응, 근처에 큰 공원이 있어."]]},
+ {e:'🏠',theme:'Families Here and There',ko:'여기저기의 가족',
+  words:[['could','~할 수 있었다','💪'],['find','찾다','🔍'],['funny','웃긴','😆'],['green','초록색의','🟢'],['little','작은, 어린','🐣'],['sounds','소리들','🔔']],
+  s:[["Who is the funny one in your family?","가족 중에 누가 웃기니?","My little brother is very funny.","내 남동생이 아주 웃겨."],
+     ["Could you find the green house?","초록색 집을 찾을 수 있었니?","Yes, I can see it over there.","응, 저기에 보여."],
+     ["How do you say hello at home?","집에서는 어떻게 인사하니?","We give a big hug every morning.","매일 아침 꼭 안아 줘."],
+     ["What sounds do you hear at night?","밤에 무슨 소리가 들리니?","I hear my dad singing a song.","아빠가 노래하는 소리가 들려."],
+     ["How old is your little sister?","여동생은 몇 살이니?","She is only one year old.","겨우 한 살이야."],
+     ["Could you try food from other countries?","다른 나라 음식을 먹어 볼 수 있겠니?","Yes, I could try it with my family.","응, 가족과 함께라면 먹어 볼 수 있어."]]},
+ {e:'🤝',theme:'Friends Help Friends',ko:'서로 돕는 친구',
+  words:[['boy','남자아이','👦'],['girl','여자아이','👧'],['want','원하다','🙏'],['small','작은','🐜'],['were','~에 있었다','📍'],['what','무엇','❔']],
+  s:[["Who is the boy next to you?","네 옆의 남자아이는 누구니?","He is my new friend from class.","우리 반에 새로 온 친구야."],
+     ["What does the girl want?","그 여자아이는 무엇을 원하니?","She wants a small box of crayons.","작은 크레용 한 상자를 원해."],
+     ["Where were you after lunch?","점심 먹고 어디에 있었니?","I was here with my best friend.","가장 친한 친구와 여기에 있었어."],
+     ["How can you help a sad friend?","슬픈 친구를 어떻게 도울 수 있니?","I can sit by her and listen.","옆에 앉아서 이야기를 들어 줄 수 있어."],
+     ["What do you do when a friend falls?","친구가 넘어지면 어떻게 하니?","I help my friend stand up again.","친구가 다시 일어나게 도와줘."],
+     ["Do you want to share your snack?","간식을 나눠 먹고 싶니?","Yes, I want to give you half.","응, 너에게 반을 주고 싶어."]]},
+ {e:'🧩',theme:'Playing Together',ko:'함께 놀기',
+  words:[['another','또 하나의','➕'],['done','다 끝낸','✅'],['move','옮기다','📦'],['now','지금','⏰'],['show','보여 주다','👀'],['water','물','💧']],
+  s:[["Can I have another turn?","한 번 더 해도 되니?","Sure, you can go again now.","그럼, 지금 다시 해도 돼."],
+     ["Are you done with your picture?","그림 다 그렸니?","Yes, I will show it to you.","응, 너에게 보여 줄게."],
+     ["Could you move your chair, please?","의자 좀 옮겨 줄래?","Okay, I will move it right now.","알았어, 지금 바로 옮길게."],
+     ["What do the plants need now?","지금 식물에게 무엇이 필요하니?","They need water and warm sunlight.","물과 따뜻한 햇빛이 필요해."],
+     ["How old are you this year?","올해 몇 살이니?","I am nine years old this year.","올해 아홉 살이야."],
+     ["Where does the frog jump?","개구리는 어디로 뛰어드니?","It jumps into the cool water.","시원한 물속으로 뛰어들어."]]},
+ {e:'🧺',theme:'Families Working Together',ko:'함께 일하는 가족',
+  words:[['all','모두','👨‍👩‍👧‍👦'],['new','새로운','✨'],['work','일하다','🛠️'],['number','수, 번호','🔢'],['says','말한다','💬'],['understands','이해한다','💡']],
+  s:[["How does your family work together?","너희 가족은 어떻게 함께 일하니?","We all clean the house on Sundays.","일요일마다 다 같이 집을 청소해."],
+     ["What is new in your garden?","정원에 새로 생긴 것은 뭐니?","There are new flowers by the tree.","나무 옆에 새 꽃들이 피었어."],
+     ["What does your mom say at bedtime?","엄마는 잘 때 뭐라고 하시니?","She says good night and sweet dreams.","잘 자고 좋은 꿈 꾸라고 하셔."],
+     ["Who understands you the best?","누가 너를 가장 잘 이해하니?","My grandfather understands me the best.","할아버지가 나를 가장 잘 이해하셔."],
+     ["What number of plates do we need?","접시가 몇 개 필요하니?","We need four plates for dinner.","저녁에 접시 네 개가 필요해."],
+     ["How does your dad go to work?","아빠는 어떻게 출근하시니?","He goes to work by bus.","버스를 타고 출근하셔."]]},
 ];
 var lessonOpen=false;
 st.eng=Object.assign({stars:{},done:{},review:[]},st.eng||{});
@@ -1808,7 +1861,7 @@ function logEng(key,field){
   const d=st.eng.days[dayKey()]=Object.assign({ok:0,self:0,wrong:0,hint:0,listen:0},st.eng.days[dayKey()]);d[field]++;
 }
 const sent=key=>{const[w,i]=key.split('-').map(Number);return WEEKS[w].s[i]};
-const weekName=w=>`U${Math.floor(w/5)+1} · Week ${w%5+1}`;
+const weekName=w=>`${uShort(Math.floor(w/5))} · Week ${w%5+1}`;
 
 /* ----- 영어 교실의 펫 ----- */
 function drawLessonPet(){
@@ -1829,8 +1882,8 @@ function setView(v){
   eng.view=v;engToken++;$('eng').classList.toggle('rep',v==='report');
   const W1=WEEKS[eng.w];
   if(v==='home'){
-    $('engtitle').textContent=`Unit ${eng.u+1} · ${UNITS[eng.u].ko}`;
-    body.innerHTML=`<div class="utabs">${UNITS.map((u,i)=>{const got=[0,1,2,3,4].reduce((a,k)=>a+(st.eng.stars[i*5+k]||0),0);return `<button class="utab ${i===eng.u?'on':''}" data-act="unit" data-v="${i}"><b>Unit ${i+1}</b><small>${u.en}</small><em>★ ${got}/15</em></button>`}).join('')}</div>`
+    $('engtitle').textContent=`${uTitle(eng.u)} · ${UNITS[eng.u].ko}`;
+    body.innerHTML=`<div class="gtabs">${GRADES.map((g,i)=>`<button class="${gradeOf(eng.u)===i?'on':''}" data-act="grade" data-v="${i}">${g.n}</button>`).join('')}</div><div class="utabs">${GRADES[gradeOf(eng.u)].units.map(i=>{const u=UNITS[i],got=[0,1,2,3,4].reduce((a,k)=>a+(st.eng.stars[i*5+k]||0),0);return `<button class="utab ${i===eng.u?'on':''}" data-act="unit" data-v="${i}"><b>${gradeOf(i)===2?'도전':'Unit '+unitNo(i)}</b><small>${u.en}</small><em>★ ${got}/15</em></button>`}).join('')}</div>`
       +WEEKS.slice(eng.u*5,eng.u*5+5).map((u,k)=>{const i=eng.u*5+k;return `<button class="week" data-act="week" data-v="${i}"><i>${u.e}</i><div><b>Week ${k+1}. ${u.theme}</b><small>${u.ko} · ${u.words.map(w=>w[0]).join(', ')}</small></div><em>${'★'.repeat(st.eng.stars[i]||0)}${'☆'.repeat(3-(st.eng.stars[i]||0))}</em></button>`}).join('')
       +`<div class="ctrl"><button class="eb" data-act="note">📒 영어 노트${st.eng.review.length?` (복습 ${st.eng.review.length})`:''}</button><button class="eb" data-act="report">📊 학습 리포트</button></div>`;
   }else if(v==='words'){
@@ -2001,6 +2054,7 @@ $('eng').addEventListener('click',e=>{
   else if(a==='note')setView('note');
   else if(a==='report')setView('report');
   else if(a==='copy')copyReport();
+  else if(a==='grade'){eng.u=gradeUnit(+v);window.setLevel&&setLevel(eng.u);sfx.pop();setView('home')}
   else if(a==='unit'){eng.u=+v;window.setLevel&&setLevel(eng.u);sfx.pop();setView('home')}
   else if(a==='week'){eng.w=+v;sfx.pop();setView('words')}
   else if(a==='word'){speak(WEEKS[eng.w].words[+v][0]);b.classList.add('heard');engJoy=.6}
@@ -2165,7 +2219,7 @@ function renderDay(reward=0){
   ${d.ids.map(id=>{const m=MISSIONS.find(x=>x.id===id),p=Math.min(m.goal,d.p[id]||0),ok=d.done.includes(id);return `<div class="mis ${ok?'done':''}"><i>${m.e}</i><div>${m.n}<u><s style="width:${(ok?1:p/m.goal)*100}%"></s></u></div><em>${ok?'✅':p+'/'+m.goal}<br>🪙${m.r}</em></div>`}).join('')}
   <h3>🏅 내 배지 ${st.badges.length}/${BADGES.length}</h3>
   <div class="badges">${BADGES.map(b=>`<span class="${st.badges.includes(b.id)?'':'lock'}"><i>${b.e}</i>${b.n}</span>`).join('')}</div>
-  <div class="row"><button class="pb" data-p="openlevel">📘 영어 단계: ${(st.level||0)+1}</button><button class="pb go" data-p="close">좋아요!</button></div>`);
+  <div class="row"><button class="pb" data-p="openlevel">📘 영어 단계: ${uShort(st.level||0)}</button><button class="pb go" data-p="close">좋아요!</button></div>`);
 }
 $('daybtn').addEventListener('click',()=>{unlock();if(mg||evo||window.lessonOpen)return;const r=attend();sfx.pop();renderDay(r)});
 
@@ -2222,21 +2276,23 @@ window.drawFx=function(){
 /* ----- 놀이 선택 + 영어 단어 잡기 ----- */
 if(st.wordUnit===undefined)st.wordUnit=0;
 /* ----- 영어 단계(Unit) 선택: 영어 교실과 단어 잡기가 같은 단계를 씀 ----- */
-function setLevel(u){st.level=st.wordUnit=u;save()}
-function openLevel(){
+function setLevel(u){st.level=st.wordUnit=u;(st.lastU=st.lastU||{})[gradeOf(u)]=u;save()}
+function openLevel(g){
+  if(g===undefined)g=gradeOf(st.level||0);
   openPop('level',`<h2>📘 몇 단계를 공부할까?</h2>
-  <div class="lvgrid">${UNITS.map((u,i)=>`<button class="lv ${st.level===i?'on':''}" data-p="level" data-v="${i}"><b>${i+1}단계</b><span>${u.ko}</span><small>${WEEKS[i*5+4].s[0][2]}</small></button>`).join('')}</div>
-  <p style="font-size:3.1cqw;opacity:.85;line-height:1.6;margin:3cqw 0 0">숫자가 클수록 어려운 단어가 나와요.<br>언제든지 바꿀 수 있어요!</p>`);
+  <div class="gtabs">${GRADES.map((x,i)=>`<button class="${g===i?'on':''}" data-p="grade" data-v="${i}">${x.n}</button>`).join('')}</div>
+  <div class="lvgrid">${GRADES[g].units.map(i=>`<button class="lv ${st.level===i?'on':''}" data-p="level" data-v="${i}"><b>${uShort(i)}</b><span>${UNITS[i].ko}</span><small>${WEEKS[i*5+4].s[0][2]}</small></button>`).join('')}</div>
+  <p style="font-size:3.1cqw;opacity:.85;line-height:1.6;margin:3cqw 0 0">1학년 → 2학년 → 도전 순서로 어려워져요.<br>언제든지 바꿀 수 있어요!</p>`);
 }
 function pickLevel(u){
-  setLevel(u);closePop();sfx.level();toast(`📘 ${u+1}단계로 시작해요!`);confetti(W/2,380,50);
+  setLevel(u);closePop();sfx.level();toast(`📘 ${uTitle(u)}(으)로 시작해요!`);confetti(W/2,380,50);
   setTimeout(afterIntro,900);
 }
 function openPlay(){
   openPop('play',`<h2>🎮 무슨 놀이 할까?</h2>
   <button class="gamecard" data-p="star"><i>⭐</i><div><b>별 받기</b><small>별은 받고 폭탄은 피해요 · 📘${EPCOST.star} 사용</small></div></button>
   <button class="gamecard" data-p="word"><i>🔤</i><div><b>영어 단어 잡기</b><small>뜻에 맞는 단어를 받아요 · 무료, 📘 모으기</small></div></button>
-  <div class="unitpick"><button class="pb" data-p="unit" data-v="-1">◀</button><span>단어 범위: Unit ${st.wordUnit+1}<br>${UNITS[st.wordUnit].ko}</span><button class="pb" data-p="unit" data-v="1">▶</button></div>
+  <div class="unitpick"><button class="pb" data-p="unit" data-v="-1">◀</button><span>단어 범위: ${uTitle(st.wordUnit)}<br>${UNITS[st.wordUnit].ko}</span><button class="pb" data-p="unit" data-v="1">▶</button></div>
   <div class="row"><button class="pb dim" data-p="close">닫기</button></div>`);
 }
 const LANES=[105,270,435];
@@ -2328,7 +2384,8 @@ popEl.addEventListener('click',e=>{
   else if(a==='buy')buy(v);
   else if(a==='rname'){$('nameinput').value=pick(NAMES.concat(['초코','망고','두부','솜이','호두','라온']));sfx.pop()}
   else if(a==='sname')setName();
-  else if(a==='unit'){setLevel((st.wordUnit+ +v+UNITS.length)%UNITS.length);sfx.pop();openPlay()}
+  else if(a==='unit'){setLevel(ORDER[(ORDER.indexOf(st.wordUnit)+ +v+ORDER.length)%ORDER.length]);sfx.pop();openPlay()}
+  else if(a==='grade'){sfx.pop();openLevel(+v)}
   else if(a==='level')pickLevel(+v);
   else if(a==='openlevel'){sfx.pop();openLevel()}
   else if(a==='goeng'){closePop();openEng()}
