@@ -386,6 +386,8 @@ body.soft #banner.go{animation-name:bannerSoft}
 .week small mark{background:#ffe08a;color:#4a3b10;border-radius:1.6cqw;padding:0 1.2cqw}
 .controw .eb.go{flex:2}
 .contnote{text-align:center;margin:1.4cqw 0 0}
+.eprule.rwhere{font-size:4.4cqw;line-height:1.7;text-align:center;margin-bottom:3cqw}
+.rwhere b{font-size:5cqw}
 </style>
 </head>
 <body>
@@ -2217,6 +2219,7 @@ function openEng(){
   lessonOpen=true;$('eng').classList.add('open');setView('home');sfx.pop();
 }
 function closeEng(){
+  if(window.introLater){window.introLater=false;setTimeout(()=>afterIntro(),1500)}
   lessonOpen=false;engToken++;clearTimeout(speakTimer);$('eng').classList.remove('open');window.speechSynthesis&&speechSynthesis.cancel();
   if(pendingXp){
     const xp=pendingXp;pendingXp=0;
@@ -2355,6 +2358,15 @@ function openEpInfo(){
   openPop('epinfo',`<h2>📘 내 영어 포인트</h2>
   <div class="epbig">${st.ep}</div>${epBoard()}${epRules()}
   <div class="row"><button class="pb" data-p="epok">닫기</button><button class="pb go" data-p="goeng">📚 영어 교실 가기</button></div>`);
+}
+/* ----- 게임을 열 때 한 번: 이어서 하기 ----- */
+function openResume(){
+  const r=resumeInfo();if(!r)return;
+  const next=r.t!=='이어서 하기';
+  openPop('resume',`<h2>📚 ${next?'다음 공부를 시작해 볼까요?':'지난번에 하던 공부가 있어요!'}</h2>
+  <p class="eprule rwhere"><b>${uTitle(Math.floor(r.w/5))}</b><br>Week ${r.w%5+1}. ${WEEKS[r.w].theme}<br>${r.d}</p>
+  <div class="row"><button class="pb dim" data-p="later">나중에</button><button class="pb go" data-p="resume">▶ ${r.t}</button></div>`);
+  sfx.pop();
 }
 // 처음 안내를 본 뒤에는 출석 선물로 이어짐
 function afterIntro(){
@@ -2626,6 +2638,8 @@ popEl.addEventListener('click',e=>{
   else if(a==='openlevel'){sfx.pop();openLevel()}
   else if(a==='comfort'){st.comfort=soft()?0:1;applyComfort();save();sfx.pop();renderDay()}
   else if(a==='goeng'){closePop();openEng()}
+  else if(a==='resume'){closePop();openEng();if(window.lessonOpen){window.introLater=true;resumeStudy()}}
+  else if(a==='later'){closePop();sfx.pop();setTimeout(afterIntro,400)}
   else if(a==='exam'){closePop();startExam()}
   else if(a==='getchar')getChar(+v)
   else if(a==='backshop'){sfx.pop();renderShop()}
@@ -2640,7 +2654,7 @@ setInterval(()=>{dayDot();checkBadges();rankHud()},1500);dayDot();rankHud();
 // 처음에는 단계부터 고르고, 그 뒤에 출석 선물
 setTimeout(()=>{
   if(window.popOpen||window.lessonOpen||mg||evo||dexOpen)return;
-  if(st.level===undefined)openLevel();else afterIntro();
+  if(st.level===undefined)openLevel();else if(resumeInfo())openResume();else afterIntro();
 },1400);
 </script>
 <script>
