@@ -340,6 +340,30 @@ body.soft .btn i,body.soft .fcard i{animation-name:bobHalf}
 body.soft #engbtn,body.soft .chip.hint{animation-name:engpHalf}
 body.soft .btn::after{animation-duration:7s}
 body.soft #xpfill{animation-duration:4s}
+/* ----- 상태 바: 이름을 보여 주고 깜빡이지 않음 ----- */
+.stat{flex-wrap:wrap;row-gap:.2cqw;padding:.8cqw 1.6cqw .6cqw;backdrop-filter:none}
+.stat small{width:100%;text-align:center;font-size:2.5cqw;line-height:1.2;opacity:.9}
+body.soft .stat{background:rgb(58,67,98);box-shadow:none;border-color:rgba(255,255,255,.14)}
+body.soft .stat.low{animation:none;background:rgb(112,70,88);border-color:#e6a0a8}
+body.soft .stat.low small::after{content:" 부족"}
+body.soft .bar{height:2.4cqw}
+body.soft .bar i{transition:width 1s ease}
+/* ----- 편안 모드: 더 느리고 작은 움직임 ----- */
+@keyframes bobHalf{50%{transform:translateY(-.35cqw) scale(1.025)}}
+@keyframes engpHalf{50%{transform:scale(1.018)}}
+body.soft .btn i,body.soft .fcard i{animation-duration:4.6s}
+body.soft #engbtn{animation-duration:3.8s}
+body.soft .chip.hint{animation-duration:1.8s}
+body.soft .btn::after{display:none}
+body.soft #xpfill{animation:none}
+body.soft #hint{animation-duration:3s}
+body.soft #daybtn.dot::after{animation:none}
+body.soft .btn.on,body.soft .dcard.now{animation-duration:1.8s}
+body.soft #banner.go{animation-name:bannerSoft}
+@keyframes bannerSoft{0%{opacity:0;transform:scale(.8)}18%,80%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.05)}}
+.week.voice.on{border-color:#a9d9bb;background:rgba(130,200,160,.2)}
+.week.voice b{white-space:normal}
+#engbody .ctrl{flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -354,10 +378,10 @@ body.soft #xpfill{animation-duration:4s}
       <button id="dexbtn" title="펫 도감">📖</button>
     </div>
     <div id="stats">
-      <div class="stat" id="s_hunger" style="--c:#ffb347"><b>🍖</b><div class="bar"><i></i></div></div>
-      <div class="stat" id="s_fun" style="--c:#ff7ab8"><b>💖</b><div class="bar"><i></i></div></div>
-      <div class="stat" id="s_energy" style="--c:#ffe14d"><b>⚡</b><div class="bar"><i></i></div></div>
-      <div class="stat" id="s_clean" style="--c:#5ad1ff"><b>🫧</b><div class="bar"><i></i></div></div>
+      <div class="stat" id="s_hunger" style="--c:#ffb347"><b>🍖</b><div class="bar"><i></i></div><small>배부름</small></div>
+      <div class="stat" id="s_fun" style="--c:#ff7ab8"><b>💖</b><div class="bar"><i></i></div><small>기분</small></div>
+      <div class="stat" id="s_energy" style="--c:#ffe14d"><b>⚡</b><div class="bar"><i></i></div><small>기운</small></div>
+      <div class="stat" id="s_clean" style="--c:#5ad1ff"><b>🫧</b><div class="bar"><i></i></div><small>깨끗함</small></div>
     </div>
     <div id="dex">
       <div class="dexbox">
@@ -1072,6 +1096,7 @@ function tick(dt){
 
 /* =====================  그리기: 배경  ===================== */
 function drawBackground(){
+  const calm=soft()?.4:1,at=time*calm; // 배경 움직임은 편안 모드에서 천천히
   const T=THEMES.find(t=>t.id===st.bg)||THEMES[0],PAL=T.pal;
   const[c1,c2]=(()=>{let x=day*2,A,B;if(x<1){A=PAL.night;B=PAL.dusk}else{A=PAL.dusk;B=PAL.day;x-=1}return[mix(A[0],B[0],x),mix(A[1],B[1],x)]})();
   const g=ctx.createLinearGradient(0,0,0,GROUND);g.addColorStop(0,rgb(tone(c1)));g.addColorStop(1,rgb(tone(c2)));
@@ -1079,54 +1104,54 @@ function drawBackground(){
   if(!T.space){const hz=ctx.createRadialGradient(W/2,590,30,W/2,590,430);hz.addColorStop(0,`rgba(255,240,214,${(.12+.38*day)*(soft()?.5:1)})`);hz.addColorStop(1,'rgba(255,244,214,0)');ctx.fillStyle=hz;ctx.fillRect(-40,150,W+80,620)}
   // 별
   const na=T.space?1:1-day;
-  if(na>.02){for(const s of stars){ctx.globalAlpha=na*(.45+.55*Math.sin(time*2.5+s.ph));ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill()}ctx.globalAlpha=1;
+  if(na>.02){for(const s of stars){ctx.globalAlpha=na*(.45+.55*Math.sin(at*2.5+s.ph));ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(s.x,s.y,s.r,0,7);ctx.fill()}ctx.globalAlpha=1;
     if(Math.random()<.004&&na>.5)add({type:'shoot',x:rnd(100,W),y:rnd(40,260),vx:-rnd(500,800),vy:rnd(250,400),life:.7,size:3})}
   // 해/달
-  ctx.save();ctx.translate(W-115,175+Math.sin(time*.8)*6);ctx.globalAlpha=T.space?0:clamp(day*1.4-.2,0,1)*(soft()?.78:1);
+  ctx.save();ctx.translate(W-115,175+Math.sin(at*.8)*6);ctx.globalAlpha=T.space?0:clamp(day*1.4-.2,0,1)*(soft()?.78:1);
   const sg=ctx.createRadialGradient(0,0,10,0,0,130);sg.addColorStop(0,'rgba(255,240,150,.9)');sg.addColorStop(1,'rgba(255,240,150,0)');
   ctx.fillStyle=sg;ctx.beginPath();ctx.arc(0,0,130,0,7);ctx.fill();
-  ctx.rotate(time*.3);ctx.fillStyle='rgba(255,230,110,.6)';
-  for(let i=0;i<12;i++){ctx.rotate(Math.PI/6);ctx.beginPath();ctx.moveTo(-9,-62);ctx.lineTo(0,-92-Math.sin(time*3+i)*8);ctx.lineTo(9,-62);ctx.fill()}
+  ctx.rotate(at*.3);ctx.fillStyle='rgba(255,230,110,.6)';
+  for(let i=0;i<12;i++){ctx.rotate(Math.PI/6);ctx.beginPath();ctx.moveTo(-9,-62);ctx.lineTo(0,-92-Math.sin(at*3+i)*8);ctx.lineTo(9,-62);ctx.fill()}
   ctx.fillStyle=soft()?'#f4db97':'#ffe66b';ctx.beginPath();ctx.arc(0,0,56,0,7);ctx.fill();ctx.restore();
-  ctx.save();ctx.translate(115,185+Math.sin(time*.7+2)*6);ctx.globalAlpha=clamp(na*1.4-.2,0,1);
+  ctx.save();ctx.translate(115,185+Math.sin(at*.7+2)*6);ctx.globalAlpha=clamp(na*1.4-.2,0,1);
   const mgd=ctx.createRadialGradient(0,0,10,0,0,120);mgd.addColorStop(0,'rgba(200,220,255,.6)');mgd.addColorStop(1,'rgba(200,220,255,0)');
   ctx.fillStyle=mgd;ctx.beginPath();ctx.arc(0,0,120,0,7);ctx.fill();
   ctx.fillStyle='#f3f1d8';ctx.beginPath();ctx.arc(0,0,44,0,7);ctx.fill();
   ctx.fillStyle='rgba(180,175,140,.5)';[[-12,-8,9],[14,10,7],[8,-18,5]].forEach(([x,y,r])=>{ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.fill()});ctx.restore();
-  if(T.space){ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font=`96px ${EMOJI}`;ctx.fillText('🪐',W-120,200+Math.sin(time*.7)*10);ctx.font=`64px ${EMOJI}`;ctx.fillText('🌍',105,330+Math.sin(time*.5+2)*8);
-    const rx=(time*55)%(W+400)-200;ctx.translate(rx,430+Math.sin(time*2)*16);ctx.rotate(.78);ctx.font=`46px ${EMOJI}`;ctx.fillText('🚀',0,0);ctx.restore()}
+  if(T.space){ctx.save();ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font=`96px ${EMOJI}`;ctx.fillText('🪐',W-120,200+Math.sin(at*.7)*10);ctx.font=`64px ${EMOJI}`;ctx.fillText('🌍',105,330+Math.sin(at*.5+2)*8);
+    const rx=(at*55)%(W+400)-200;ctx.translate(rx,430+Math.sin(at*2)*16);ctx.rotate(.78);ctx.font=`46px ${EMOJI}`;ctx.fillText('🚀',0,0);ctx.restore()}
   if(window.drawRainbow)drawRainbow();
   // 구름
   if(!T.space)for(const c of clouds){
-    c.x+=c.v*.016;if(c.x>W+160)c.x=-160;
-    ctx.save();ctx.translate(c.x,c.y+Math.sin(time*.6+c.y)*5);ctx.scale(c.s,c.s);
+    c.x+=c.v*.016*calm;if(c.x>W+160)c.x=-160;
+    ctx.save();ctx.translate(c.x,c.y+Math.sin(at*.6+c.y)*5);ctx.scale(c.s,c.s);
     ctx.fillStyle=`rgba(${lerp(70,soft()?246:255,day)|0},${lerp(75,soft()?241:255,day)|0},${lerp(120,soft()?232:255,day)|0},${(.3+.55*day)*(soft()?.85:1)})`;
     ctx.beginPath();ctx.arc(0,0,34,0,7);ctx.arc(34,-12,42,0,7);ctx.arc(76,0,32,0,7);ctx.rect(0,0,76,32);ctx.fill();ctx.restore();
   }
   // 언덕
   const hm=(n,d)=>tone(mix(n,d,day)),hc=(n,d)=>rgb(hm(n,d));
   if(T.sea){
-    [[560,5,.03,0],[600,6,.036,2],[646,7,.042,4]].forEach(([b,a,f,ph],k)=>{ctx.fillStyle=hc(...T.hills[k]);ctx.beginPath();ctx.moveTo(-40,H);for(let x=-40;x<=W+40;x+=12)ctx.lineTo(x,b+Math.sin(x*f+ph+time*(1.4+k*.5))*a);ctx.lineTo(W+40,H);ctx.fill()});
-    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font=`52px ${EMOJI}`;ctx.fillText('⛵',(time*18)%(W+160)-80,552+Math.sin(time*2)*4);
+    [[560,5,.03,0],[600,6,.036,2],[646,7,.042,4]].forEach(([b,a,f,ph],k)=>{ctx.fillStyle=hc(...T.hills[k]);ctx.beginPath();ctx.moveTo(-40,H);for(let x=-40;x<=W+40;x+=12)ctx.lineTo(x,b+Math.sin(x*f+ph+at*(1.4+k*.5))*a);ctx.lineTo(W+40,H);ctx.fill()});
+    ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#fff';ctx.font=`52px ${EMOJI}`;ctx.fillText('⛵',(at*18)%(W+160)-80,552+Math.sin(at*2)*4);
   }else{
     hill(560,34,.011,0,hm(...T.hills[0]));hill(600,30,.016,2,hm(...T.hills[1]));hill(645,24,.02,4,hm(...T.hills[2]));
   }
   // 땅
   const gg=ctx.createLinearGradient(0,GROUND-30,0,H);gg.addColorStop(0,hc(...T.ground[0]));gg.addColorStop(1,hc(...T.ground[1]));
   ctx.fillStyle=gg;ctx.beginPath();ctx.moveTo(-40,GROUND-4);
-  for(let x=-40;x<=W+40;x+=20)ctx.lineTo(x,GROUND-6+Math.sin(x*.03+time*.4)*3);
+  for(let x=-40;x<=W+40;x+=20)ctx.lineTo(x,GROUND-6+Math.sin(x*.03+at*.4)*3);
   ctx.lineTo(W+40,H+40);ctx.lineTo(-40,H+40);ctx.fill();
   ctx.save();ctx.translate(W/2,GROUND+30);ctx.scale(1,.28);const sp=ctx.createRadialGradient(0,0,10,0,0,300);sp.addColorStop(0,`rgba(255,244,205,${(.08+.26*day)*(soft()?.5:1)})`);sp.addColorStop(1,'rgba(255,250,200,0)');ctx.fillStyle=sp;ctx.beginPath();ctx.arc(0,0,300,0,7);ctx.fill();ctx.restore();
   ctx.lineWidth=3;ctx.lineCap='round';if(T.blade)ctx.strokeStyle=hc(...T.blade);
-  if(T.blade)for(const b of blades){const sw=Math.sin(time*2+b.ph)*6;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.quadraticCurveTo(b.x+sw*.4,b.y-b.h*.6,b.x+sw,b.y-b.h);ctx.stroke()}
+  if(T.blade)for(const b of blades){const sw=Math.sin(at*2+b.ph)*6;ctx.beginPath();ctx.moveTo(b.x,b.y);ctx.quadraticCurveTo(b.x+sw*.4,b.y-b.h*.6,b.x+sw,b.y-b.h);ctx.stroke()}
   ctx.textAlign='center';ctx.textBaseline='middle';
-  for(const[fi,f] of flowers.entries()){ctx.save();ctx.fillStyle='#fff';ctx.translate(f.x,f.y);ctx.rotate(Math.sin(time*1.6+f.ph)*.12);ctx.globalAlpha=.55+.45*day;ctx.font=`${f.s}px ${EMOJI}`;ctx.fillText(T.deco[fi%T.deco.length],0,0);ctx.restore()}
+  for(const[fi,f] of flowers.entries()){ctx.save();ctx.fillStyle='#fff';ctx.translate(f.x,f.y);ctx.rotate(Math.sin(at*1.6+f.ph)*.12);ctx.globalAlpha=.55+.45*day;ctx.font=`${f.s}px ${EMOJI}`;ctx.fillText(T.deco[fi%T.deco.length],0,0);ctx.restore()}
   // 반딧불 / 꽃잎
   for(const b of bugs){
-    const x=b.x+Math.sin(time*b.sp+b.ph)*b.r*2,y=b.y+Math.cos(time*b.sp*1.3+b.ph)*b.r;
-    if(na>.1&&!T.snow){ctx.save();ctx.globalAlpha=na*(.5+.5*Math.sin(time*3+b.ph));ctx.shadowColor='#d8ff7a';ctx.shadowBlur=18;ctx.fillStyle='#f2ffb0';ctx.beginPath();ctx.arc(x,y,3.4,0,7);ctx.fill();ctx.restore()}
-    if(T.amb&&(day>.3||T.many)){ctx.save();ctx.globalAlpha=T.many?.9:(day-.3)*.8;ctx.translate(x,y);ctx.rotate(time*b.sp+b.ph);ctx.fillStyle=T.amb;ctx.beginPath();ctx.ellipse(0,0,6,3.2,0,0,7);ctx.fill();ctx.restore()}
-    if(T.many||T.snow)for(let k=0;k<(T.snow?4:2);k++){const fy=(b.y+k*230+time*(38+b.sp*34))%900,fx=(b.x+k*137+Math.sin(time*b.sp+b.ph+k)*34+W)%W;ctx.save();ctx.translate(fx,fy);ctx.rotate(time*b.sp+k);ctx.fillStyle=T.snow?'rgba(255,255,255,.9)':'#ffb3d4';ctx.beginPath();if(T.snow)ctx.arc(0,0,2.5+b.sp*3,0,7);else ctx.ellipse(0,0,8,4.4,0,0,7);ctx.fill();ctx.restore()}
+    const x=b.x+Math.sin(at*b.sp+b.ph)*b.r*2,y=b.y+Math.cos(at*b.sp*1.3+b.ph)*b.r;
+    if(na>.1&&!T.snow){ctx.save();ctx.globalAlpha=na*(.5+.5*Math.sin(at*3+b.ph));ctx.shadowColor='#d8ff7a';ctx.shadowBlur=18;ctx.fillStyle='#f2ffb0';ctx.beginPath();ctx.arc(x,y,3.4,0,7);ctx.fill();ctx.restore()}
+    if(T.amb&&(day>.3||T.many)){ctx.save();ctx.globalAlpha=T.many?.9:(day-.3)*.8;ctx.translate(x,y);ctx.rotate(at*b.sp+b.ph);ctx.fillStyle=T.amb;ctx.beginPath();ctx.ellipse(0,0,6,3.2,0,0,7);ctx.fill();ctx.restore()}
+    if(T.many||T.snow)for(let k=0;k<(T.snow?4:2);k++){const fy=(b.y+k*230+at*(38+b.sp*34))%900,fx=(b.x+k*137+Math.sin(at*b.sp+b.ph+k)*34+W)%W;ctx.save();ctx.translate(fx,fy);ctx.rotate(at*b.sp+k);ctx.fillStyle=T.snow?'rgba(255,255,255,.9)':'#ffb3d4';ctx.beginPath();if(T.snow)ctx.arc(0,0,2.5+b.sp*3,0,7);else ctx.ellipse(0,0,8,4.4,0,0,7);ctx.fill();ctx.restore()}
   }
 }
 function hill(base,amp,fr,ph,col){
@@ -1502,13 +1527,13 @@ function frame(now){
   if(dexOpen)drawPreview();
   if(window.lessonOpen)drawLessonPet();
   ctx.setTransform(S,0,0,S,0,0);ctx.clearRect(0,0,W,H);
-  ctx.save();const sk=shake*(soft()?.5:1);ctx.translate(W/2+rnd(-sk,sk),H/2+rnd(-sk,sk));ctx.scale(zoom,zoom);ctx.translate(-W/2,-H/2+camY);
+  ctx.save();const sk=shake*(soft()?.25:1);ctx.translate(W/2+rnd(-sk,sk),H/2+rnd(-sk,sk));ctx.scale(zoom,zoom);ctx.translate(-W/2,-H/2+camY);
   drawBackground();drawEvoRays();drawFoods();drawPet();window.drawFx&&drawFx();drawParticles();
   ctx.restore();
   // 조명 효과
   if(day<.5){ctx.fillStyle=`rgba(10,10,50,${(.5-day)*.35})`;ctx.fillRect(0,0,W,H)}
   const vg=ctx.createRadialGradient(W/2,H/2,H*.35,W/2,H/2,H*.75);vg.addColorStop(0,'rgba(0,0,0,0)');vg.addColorStop(1,'rgba(20,0,60,.3)');ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
-  if(whiteFlash>0){ctx.fillStyle=`rgba(255,248,235,${Math.min(1,whiteFlash)*(soft()?.3:1)})`;ctx.fillRect(0,0,W,H)}
+  if(whiteFlash>0){ctx.fillStyle=`rgba(255,248,235,${Math.min(1,whiteFlash)*(soft()?.15:1)})`;ctx.fillRect(0,0,W,H)}
   drawMg();
   requestAnimationFrame(frame);
 }
@@ -1939,17 +1964,48 @@ let eng={view:'home',w:0,u:0},Q=null,engJoy=0,pendingStars=0,pendingXp=0,engToke
 
 /* ----- 읽어주기 (브라우저 음성) ----- */
 let lastSaid='',lastSaidAt=0,speakTimer=0;
+const RATES=[{n:'🐢 천천히',v:.75},{n:'😊 보통',v:.92},{n:'🐇 원어민 속도',v:1}];
+if(st.rate===undefined)st.rate=1;
+// 장난스러운 효과음 목소리(iOS 등)는 점수를 크게 낮춤
+const ODD=/albert|bad news|bahh|bells|boing|bubbles|cellos|jester|organ|superstar|trinoids|whisper|wobble|zarvox|good news|fred|junior|ralph|kathy|grandma|grandpa|rocko|shelley|sandy|flo|reed|eddy|eloquence|espeak/i;
+function voiceScore(v){
+  let n=/^en[-_]US/i.test(v.lang)?100:30;
+  if(/natural|neural/i.test(v.name))n+=70;                       // 자연스러운 음성
+  if(/google us english/i.test(v.name))n+=55;
+  if(/samantha|ava|allison|aria|jenny/i.test(v.name))n+=35;
+  if(/enhanced|premium/i.test(v.name+v.voiceURI))n+=25;
+  if(/david|mark|zira|compact/i.test(v.name))n-=10;              // 기계음에 가까운 기본 음성
+  if(ODD.test(v.name))n-=150;
+  return n;
+}
+function enVoices(){
+  const sy=window.speechSynthesis;if(!sy)return[];
+  return sy.getVoices().filter(v=>/^en/i.test(v.lang)&&(v.localService||navigator.onLine!==false))
+    .sort((a,b)=>voiceScore(b)-voiceScore(a));
+}
+function pickVoice(){const vs=enVoices();return vs.find(v=>v.voiceURI===st.voice)||vs[0]}
+if(window.speechSynthesis){speechSynthesis.getVoices();speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',()=>{if(window.lessonOpen&&eng.view==='voice')setView('voice')})}
 function speak(t){
   const sy=window.speechSynthesis;
   if(!sy){window.openBrowserNote?openBrowserNote():toast('이 브라우저는 읽어주기가 안 돼요');return}
   const now=Date.now();if(t===lastSaid&&now-lastSaidAt<700)return;lastSaid=t;lastSaidAt=now;
-  const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=.85;u.pitch=1;u.volume=1;
-  const vs=sy.getVoices(),us=vs.filter(v=>/^en[-_]US/i.test(v.lang));
-  const v=us.find(v=>v.localService)||us[0]||vs.find(v=>/^en/i.test(v.lang));
-  if(v)u.voice=v;
+  const make=v=>{const u=new SpeechSynthesisUtterance(t);u.lang='en-US';u.rate=RATES[st.rate].v;u.pitch=1;u.volume=1;if(v)u.voice=v;return u};
+  const v=pickVoice(),u=make(v);
+  // 인터넷 음성이 실패하면 기기에 설치된 음성으로 다시 읽음
+  if(v&&!v.localService)u.onerror=e=>{if(e.error==='interrupted'||e.error==='canceled')return;const l=enVoices().find(x=>x.localService);if(l)sy.speak(make(l))};
   clearTimeout(speakTimer);
   // 읽는 중이면 끊고 잠깐 쉰 뒤에 시작 (바로 이어 붙이면 소리가 겹쳐 들림)
   if(sy.speaking||sy.pending){sy.cancel();speakTimer=setTimeout(()=>sy.speak(u),120)}else sy.speak(u);
+}
+const SAMPLE='Hello! I like my school. Let us read together.';
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function voiceView(){
+  const vs=enVoices().filter(v=>voiceScore(v)>0).slice(0,8),cur=pickVoice();
+  return `<p class="mean" style="margin-top:0">목소리를 눌러 들어 보고 가장 자연스러운 것을 고르세요</p>
+  <div class="diffs">${RATES.map((r,i)=>`<button class="${st.rate===i?'on':''}" data-act="rate" data-v="${i}">${r.n}</button>`).join('')}</div>
+  ${vs.length?vs.map((v,i)=>`<button class="week voice ${cur&&v.voiceURI===cur.voiceURI?'on':''}" data-act="voice" data-v="${esc(v.voiceURI)}"><i>${cur&&v.voiceURI===cur.voiceURI?'✅':'🗣️'}</i><div><b>${esc(v.name)}</b><small>${esc(v.lang)} · ${v.localService?'기기 음성':'인터넷 음성'}${i===0?' · 추천':''}</small></div><em>🔊</em></button>`).join('')
+    :'<p>이 기기에서 고를 수 있는 영어 목소리를 찾지 못했어요.</p>'}
+  <p class="rnote">※ 마음에 드는 목소리가 없으면 기기 설정의 <b>글자 읽어주기(TTS)</b>에서 영어(미국) 음성 데이터를 설치하거나 업데이트해 주세요. 메뉴 이름은 기기마다 달라요.</p>`;
 }
 function autoSpeak(t){if(!muted&&window.speechSynthesis)speak(t)}
 st.eng.log=st.eng.log||{};st.eng.days=st.eng.days||{};
@@ -1985,10 +2041,12 @@ function setView(v){
     $('engtitle').textContent=`${uTitle(eng.u)} · ${UNITS[eng.u].ko}`;
     body.innerHTML=`<div class="gtabs">${GRADES.map((g,i)=>`<button class="${gradeOf(eng.u)===i?'on':''}" data-act="grade" data-v="${i}">${g.n}</button>`).join('')}</div><div class="utabs">${GRADES[gradeOf(eng.u)].units.map(i=>{const u=UNITS[i],got=[0,1,2,3,4].reduce((a,k)=>a+(st.eng.stars[i*5+k]||0),0);return `<button class="utab ${i===eng.u?'on':''}" data-act="unit" data-v="${i}"><b>${gradeOf(i)===2?'도전':'Unit '+unitNo(i)}</b><small>${u.en}</small><em>★ ${got}/15</em></button>`}).join('')}</div>`
       +WEEKS.slice(eng.u*5,eng.u*5+5).map((u,k)=>{const i=eng.u*5+k;return `<button class="week" data-act="week" data-v="${i}"><i>${u.e}</i><div><b>Week ${k+1}. ${u.theme}</b><small>${u.ko} · ${u.words.map(w=>w[0]).join(', ')}</small></div><em>${'★'.repeat(st.eng.stars[i]||0)}${'☆'.repeat(3-(st.eng.stars[i]||0))}</em></button>`}).join('')
-      +`<div class="ctrl"><button class="eb" data-act="note">📒 영어 노트${st.eng.review.length?` (복습 ${st.eng.review.length})`:''}</button><button class="eb" data-act="report">📊 학습 리포트</button></div>`;
+      +`<div class="ctrl"><button class="eb" data-act="note">📒 영어 노트${st.eng.review.length?` (복습 ${st.eng.review.length})`:''}</button><button class="eb" data-act="report">📊 학습 리포트</button><button class="eb" data-act="voices">🗣️ 목소리</button></div>`;
   }else if(v==='words'){
     $('engtitle').textContent=`${weekName(eng.w)} · 단어`;
     body.innerHTML=`<p class="mean" style="margin:0 0 2.4cqw;font-size:3.8cqw">카드를 눌러 소리를 듣고 따라 말해보세요!</p><div class="wgrid">${W1.words.map((w,i)=>`<button class="wcard" data-act="word" data-v="${i}"><i>${w[2]}</i><b>${w[0]}</b><small>${w[1]}</small></button>`).join('')}</div><div class="diffs">${DIFFS.map((d,i)=>`<button class="${st.diff===i?'on':''}" data-act="diff" data-v="${i}">${d.n}<small>문장당 📘${d.first}</small></button>`).join('')}</div><button class="eb go" data-act="start">문장 만들기 ▶</button>`;
+  }else if(v==='voice'){
+    $('engtitle').textContent='🗣️ 영어 목소리';body.innerHTML=voiceView();
   }else if(v==='report'){
     renderReport();
   }else if(v==='note'){
@@ -2153,6 +2211,9 @@ $('eng').addEventListener('click',e=>{
   else if(a==='home')setView('home');
   else if(a==='note')setView('note');
   else if(a==='report')setView('report');
+  else if(a==='voices'){sfx.pop();setView('voice')}
+  else if(a==='voice'){st.voice=v;save();const y=body.scrollTop;setView('voice');body.scrollTop=y;lastSaid='';speak(SAMPLE)}
+  else if(a==='rate'){st.rate=+v;save();setView('voice');lastSaid='';speak(SAMPLE)}
   else if(a==='copy')copyReport();
   else if(a==='grade'){eng.u=gradeUnit(+v);window.setLevel&&setLevel(eng.u);sfx.pop();setView('home')}
   else if(a==='unit'){eng.u=+v;window.setLevel&&setLevel(eng.u);sfx.pop();setView('home')}
@@ -2366,8 +2427,8 @@ window.drawFx=function(){
   if(mg)return;
   ctx.textAlign='center';ctx.textBaseline='middle';
   if(day>.5&&st.bg!=='space'&&st.bg!=='snow')for(let i=0;i<2;i++){
-    const x=(i*300+time*34)%(W+120)-60,y=520+Math.sin(time*1.7+i*3.1)*70;
-    ctx.save();ctx.translate(x,y);ctx.scale(.55+Math.abs(Math.sin(time*11+i))*.45,1);ctx.font=`30px ${EMOJI}`;ctx.fillText('🦋',0,0);ctx.restore()}
+    const x=(i*300+(time*(soft()?.45:1))*34)%(W+120)-60,y=520+Math.sin((time*(soft()?.45:1))*1.7+i*3.1)*70;
+    ctx.save();ctx.translate(x,y);ctx.scale(.55+Math.abs(Math.sin((time*(soft()?.45:1))*11+i))*.45,1);ctx.font=`30px ${EMOJI}`;ctx.fillText('🦋',0,0);ctx.restore()}
   if(gift){ctx.save();ctx.translate(gift.x,giftY());
     const g=ctx.createRadialGradient(0,0,6,0,0,56);g.addColorStop(0,'rgba(255,245,180,.8)');g.addColorStop(1,'rgba(255,245,180,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,56,0,7);ctx.fill();
     ctx.rotate(Math.sin(time*3)*.16);ctx.font=`62px ${EMOJI}`;ctx.fillText(gift.c,0,0);ctx.restore()}
