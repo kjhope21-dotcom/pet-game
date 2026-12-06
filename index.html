@@ -499,7 +499,7 @@ const W=540,H=960,S=Math.min(3,Math.max(2,Math.ceil(Math.max(Math.min(screen.wid
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 cv.width=W*S;cv.height=H*S;
 ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-const BUILD='2026-12-06g'; // 새 버전을 올릴 때 version.json과 함께 바꿈
+const BUILD='2026-12-06h'; // 새 버전을 올릴 때 version.json과 함께 바꿈
 const FONT='"Jua","Malgun Gothic","Apple SD Gothic Neo",sans-serif';
 const EMOJI='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -1550,14 +1550,15 @@ addEventListener('pointerup',firstGreet,true);addEventListener('keydown',firstGr
    문장 형식: [펫의 질문, 질문 뜻, 아이가 만들 대답, 대답 뜻]
    ===================================================================== */
 // 주차는 단원 순서대로 5개씩 이어 붙임 (저장 기록의 번호가 유지되도록 뒤에만 추가)
-const UNITS=[{en:'Getting to Know Us',ko:'나를 알아가기'},{en:'Our Community',ko:'우리 동네'},{en:'Changes Over Time',ko:'시간과 변화'},{en:'Animals Everywhere',ko:'동물 세상'},{en:'Figure It Out',ko:'알아내 보자'},{en:'Together We Can!',ko:'함께라면 할 수 있어'},{en:'Challenge: Long Sentences',ko:'도전! 긴 문장'},{en:'Families and Friends',ko:'가족과 친구'},{en:'Animal Friends',ko:'동물 친구들'},{en:'Helpers and the Sky',ko:'도우미와 하늘'},{en:'Cultures and Our Earth',ko:'문화와 지구'},{en:'Heroes and Good Citizens',ko:'영웅과 좋은 시민'},{en:'Money, Plants, and Ideas',ko:'돈, 식물, 아이디어'}];
+const UNITS=[{en:'Getting to Know Us',ko:'나를 알아가기'},{en:'Our Community',ko:'우리 동네'},{en:'Changes Over Time',ko:'시간과 변화'},{en:'Animals Everywhere',ko:'동물 세상'},{en:'Figure It Out',ko:'알아내 보자'},{en:'Together We Can!',ko:'함께라면 할 수 있어'},{en:'Challenge: Long Sentences',ko:'도전! 긴 문장'},{en:'Families and Friends',ko:'가족과 친구'},{en:'Animal Friends',ko:'동물 친구들'},{en:'Helpers and the Sky',ko:'도우미와 하늘'},{en:'Cultures and Our Earth',ko:'문화와 지구'},{en:'Heroes and Good Citizens',ko:'영웅과 좋은 시민'},{en:'Money, Plants, and Ideas',ko:'돈, 식물, 아이디어'},{en:'Culture and Community',ko:'문화와 공동체'}];
 // 학년 탭에 보여 주는 단원 번호. 새 단원은 UNITS·WEEKS 뒤에 붙이고 여기에 번호를 추가
-const GRADES=[{n:'🌱 1학년',units:[0,1,2,3,4,5]},{n:'🌿 2학년',units:[7,8,9,10,11,12]},{n:'🔥 도전',units:[6]}];
+const GRADES=[{n:'🌱 1학년',units:[0,1,2,3,4,5]},{n:'🌿 2학년',units:[7,8,9,10,11,12]},{n:'🌳 3학년',units:[13]},{n:'🔥 도전',units:[6]}];
 const ORDER=GRADES.flatMap(g=>g.units);
 const gradeOf=u=>Math.max(0,GRADES.findIndex(g=>g.units.includes(u)));
 const unitNo=u=>GRADES[gradeOf(u)].units.indexOf(u)+1;
-const uTitle=u=>gradeOf(u)===2?'도전 단계':`${gradeOf(u)+1}학년 Unit ${unitNo(u)}`;
-const uShort=u=>gradeOf(u)===2?'도전':`${gradeOf(u)+1}-${unitNo(u)}`;
+const isChal=u=>GRADES[gradeOf(u)].n.includes('도전');
+const uTitle=u=>isChal(u)?'도전 단계':`${gradeOf(u)+1}학년 Unit ${unitNo(u)}`;
+const uShort=u=>isChal(u)?'도전':`${gradeOf(u)+1}-${unitNo(u)}`;
 // 그 학년에서 마지막으로 고른 단원
 const gradeUnit=g=>{const u=(st.lastU||{})[g];return GRADES[g].units.includes(u)?u:GRADES[g].units[0]};
 const WEEKS=[
@@ -2094,6 +2095,47 @@ const WEEKS=[
      ["What did the girl do with the box?","소녀는 상자로 무엇을 했니?","She pretended it was a rocket.","그녀는 로켓인 척했어."],
      ["Who asks many questions?","누가 질문을 많이 하니?","A scientist asks many questions.","과학자는 질문을 많이 해."],
      ["What happens when you make a mistake?","실수하면 어떻게 되니?","I have trouble, but I try again.","곤란하지만 다시 해 봐."]]},
+ /* ----- 3학년 Unit 1 (주제와 어휘는 Wonders 3학년 참고, 쉬운 단어로 골라 문장은 새로 만듦) ----- */
+ {e:'🏘️',theme:'Our Community',ko:'우리 공동체',
+  words:[["community","공동체, 마을","🏘️"],["classmate","반 친구","🧑‍🎓"],["practice","연습하다","🔁"],["pronounce","발음하다","🗣️"],["scared","무서워하는","😨"],["admire","존경하다","🌟"]],
+  s:[["What is your community like?","네 마을은 어떠니?","My community is friendly and clean.","우리 마을은 친절하고 깨끗해."],
+     ["Who is new in your class?","너희 반에 새로 온 사람은 누구니?","A new classmate is in my class.","새 반 친구가 우리 반에 있어."],
+     ["What do you practice?","무엇을 연습하니?","I practice English with my friend.","나는 친구와 영어를 연습해."],
+     ["Can you say this word?","이 낱말을 말할 수 있니?","I can pronounce it slowly.","천천히 발음할 수 있어."],
+     ["Why is he afraid?","그는 왜 무서워하니?","He is scared of the dark.","그는 어둠이 무서워."],
+     ["Who do you admire?","누구를 존경하니?","I admire my kind teacher.","나는 친절한 선생님을 존경해."]]},
+ {e:'🌍',theme:'Many Cultures',ko:'다양한 문화',
+  words:[["culture","문화","🎎"],["different","다른","↔️"],["language","언어","💬"],["contribute","보태다, 기여하다","🤲"],["share","나누다","🤝"],["welcome","맞이하다, 환영하다","🙌"]],
+  s:[["What is a culture?","문화는 무엇이니?","Culture is how people live.","문화는 사람들이 사는 방식이야."],
+     ["Are all cultures the same?","모든 문화가 같니?","No, each culture is different.","아니, 문화마다 달라."],
+     ["What language do you speak?","어떤 언어를 말하니?","I speak Korean and English.","나는 한국어와 영어를 말해."],
+     ["Who can help a community?","누가 공동체를 도울 수 있니?","Everyone can contribute to a community.","누구나 공동체에 보탬이 될 수 있어."],
+     ["What do you share with friends?","친구들과 무엇을 나누니?","I share my food with friends.","나는 친구들과 음식을 나눠."],
+     ["How do you greet a new friend?","새 친구를 어떻게 맞이하니?","We welcome her with a smile.","우리는 웃으면서 그녀를 맞이해."]]},
+ {e:'🎉',theme:'Family Traditions',ko:'가족의 전통',
+  words:[["tradition","전통","🏮"],["celebrate","축하하다","🎊"],["remind","떠올리게 하다","💭"],["symbol","상징","🏳️"],["pride","자랑스러움","🏅"],["precious","소중한","💎"]],
+  s:[["What is your family tradition?","너희 가족의 전통은 무엇이니?","Our tradition is a special dinner.","우리 전통은 특별한 저녁 식사야."],
+     ["How do you celebrate?","어떻게 축하하니?","We celebrate with songs and food.","우리는 노래와 음식으로 축하해."],
+     ["What does this song remind you of?","이 노래를 들으면 무엇이 떠오르니?","It reminds me of my grandmother.","할머니가 떠올라."],
+     ["What does a flag show?","깃발은 무엇을 보여 주니?","A flag is a symbol of a country.","깃발은 나라의 상징이야."],
+     ["How do you feel about your family?","가족에 대해 어떻게 느끼니?","I feel pride in my family.","나는 우리 가족이 자랑스러워."],
+     ["What is precious to you?","네게 소중한 것은 무엇이니?","My grandmother's ring is precious to me.","할머니의 반지는 내게 소중해."]]},
+ {e:'🧵',theme:'Brave Hearts',ko:'용감한 마음',
+  words:[["courage","용기","🦁"],["disappointed","실망한","😞"],["dream","꿈, 꿈꾸다","💤"],["bracelet","팔찌","📿"],["quilt","누비이불","🛏️"],["wise","현명한","🦉"]],
+  s:[["What does it take to try new things?","새로운 것을 해 보려면 무엇이 필요하니?","It takes courage to try new things.","새로운 것을 해 보려면 용기가 필요해."],
+     ["How did she feel?","그녀는 기분이 어땠니?","She was disappointed about the rain.","그녀는 비 때문에 실망했어."],
+     ["What did you dream about?","무슨 꿈을 꿨니?","I dreamed about a big garden.","나는 큰 정원 꿈을 꿨어."],
+     ["What does she wear on her arm?","그녀는 팔에 무엇을 하고 있니?","She wears a pretty bracelet.","그녀는 예쁜 팔찌를 하고 있어."],
+     ["Who made the quilt?","누가 누비이불을 만들었니?","My grandmother made this quilt.","우리 할머니가 이 이불을 만드셨어."],
+     ["Who is wise in your family?","너희 가족 중 누가 현명하니?","My grandfather is wise and kind.","우리 할아버지는 현명하고 친절하셔."]]},
+ {e:'🗽',theme:'Famous Landmarks',ko:'유명한 랜드마크',
+  words:[["landmark","랜드마크","🗽"],["monument","기념물","🗿"],["national","국가의","🏞️"],["carved","새겼다","⛏️"],["grand","웅장한","🏰"],["protect","지키다","🛡️"]],
+  s:[["What is a landmark?","랜드마크는 무엇이니?","A landmark is a famous place.","랜드마크는 유명한 장소야."],
+     ["What is the monument made of?","그 기념물은 무엇으로 만들어졌니?","The monument is made of stone.","그 기념물은 돌로 만들어졌어."],
+     ["What is a national park?","국립공원은 무엇이니?","A national park is a place for everyone.","국립공원은 모두를 위한 곳이야."],
+     ["How was the statue made?","그 조각상은 어떻게 만들어졌니?","People carved the faces in the rock.","사람들이 바위에 얼굴을 새겼어."],
+     ["How big is the tower?","그 탑은 얼마나 크니?","The tower is grand and tall.","그 탑은 웅장하고 높아."],
+     ["Why do we keep parks clean?","우리는 왜 공원을 깨끗이 하니?","We protect our parks for the future.","우리는 미래를 위해 공원을 지켜."]]},
 ];
 var lessonOpen=false;
 st.eng=Object.assign({stars:{},done:{},review:[]},st.eng||{});
@@ -2228,7 +2270,7 @@ function setView(v){
   const W1=WEEKS[eng.w];
   if(v==='home'){
     $('engtitle').textContent=`${uTitle(eng.u)} · ${UNITS[eng.u].ko}`;
-    body.innerHTML=resumeButton()+`<div class="gtabs">${GRADES.map((g,i)=>`<button class="${gradeOf(eng.u)===i?'on':''}" data-act="grade" data-v="${i}">${g.n}</button>`).join('')}</div><div class="utabs">${GRADES[gradeOf(eng.u)].units.map(i=>{const u=UNITS[i],got=[0,1,2,3,4].reduce((a,k)=>a+(st.eng.stars[i*5+k]||0),0);return `<button class="utab ${i===eng.u?'on':''}" data-act="unit" data-v="${i}"><b>${gradeOf(i)===2?'도전':'Unit '+unitNo(i)}</b><small>${u.en}</small><em>★ ${got}/15</em></button>`}).join('')}</div>`
+    body.innerHTML=resumeButton()+`<div class="gtabs">${GRADES.map((g,i)=>`<button class="${gradeOf(eng.u)===i?'on':''}" data-act="grade" data-v="${i}">${g.n}</button>`).join('')}</div><div class="utabs">${GRADES[gradeOf(eng.u)].units.map(i=>{const u=UNITS[i],got=[0,1,2,3,4].reduce((a,k)=>a+(st.eng.stars[i*5+k]||0),0);return `<button class="utab ${i===eng.u?'on':''}" data-act="unit" data-v="${i}"><b>${isChal(i)?'도전':'Unit '+unitNo(i)}</b><small>${u.en}</small><em>★ ${got}/15</em></button>`}).join('')}</div>`
       +WEEKS.slice(eng.u*5,eng.u*5+5).map((u,k)=>{const i=eng.u*5+k;return `<button class="week" data-act="week" data-v="${i}"><i>${u.e}</i><div><b>Week ${k+1}. ${u.theme}</b><small>${begun(st.eng.prog[i])?`<mark>⏸ ${Math.min(st.eng.prog[i].i,u.s.length)}/${u.s.length}</mark> `:''}${u.ko} · ${u.words.map(w=>w[0]).join(', ')}</small></div><em>${'★'.repeat(st.eng.stars[i]||0)}${'☆'.repeat(3-(st.eng.stars[i]||0))}</em></button>`}).join('')
       +`<div class="ctrl"><button class="eb" data-act="note">📒 영어 노트${st.eng.review.length?` (복습 ${st.eng.review.length})`:''}</button><button class="eb" data-act="report">📊 학습 리포트</button><button class="eb" data-act="voices">🗣️ 목소리</button></div>`;
   }else if(v==='words'){
