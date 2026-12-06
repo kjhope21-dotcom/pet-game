@@ -499,7 +499,7 @@ const W=540,H=960,S=Math.min(3,Math.max(2,Math.ceil(Math.max(Math.min(screen.wid
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 cv.width=W*S;cv.height=H*S;
 ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-const BUILD='2026-12-06e'; // 새 버전을 올릴 때 version.json과 함께 바꿈
+const BUILD='2026-12-06f'; // 새 버전을 올릴 때 version.json과 함께 바꿈
 const FONT='"Jua","Malgun Gothic","Apple SD Gothic Neo",sans-serif';
 const EMOJI='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -1544,15 +1544,15 @@ addEventListener('pointerup',firstGreet,true);addEventListener('keydown',firstGr
 <script>
 "use strict";
 /* =====================================================================
-   영어 교실 - Unit 1 (Getting to Know Us), Unit 2 (Our Community), Unit 3 (Changes Over Time), Unit 4 (Animals Everywhere), Unit 5 (Figure It Out), Unit 6 (Together We Can!), 도전 단계(긴 문장, 게임 자체 구성), 2학년 Unit 1·2·3·4
+   영어 교실 - Unit 1 (Getting to Know Us), Unit 2 (Our Community), Unit 3 (Changes Over Time), Unit 4 (Animals Everywhere), Unit 5 (Figure It Out), Unit 6 (Together We Can!), 도전 단계(긴 문장, 게임 자체 구성), 2학년 Unit 1·2·3·4·5
    주차 주제와 빈출 단어는 McGraw Hill Wonders 1학년 구성표를 참고했고,
    질문/대답 문장은 이 게임용으로 새로 만든 것입니다.
    문장 형식: [펫의 질문, 질문 뜻, 아이가 만들 대답, 대답 뜻]
    ===================================================================== */
 // 주차는 단원 순서대로 5개씩 이어 붙임 (저장 기록의 번호가 유지되도록 뒤에만 추가)
-const UNITS=[{en:'Getting to Know Us',ko:'나를 알아가기'},{en:'Our Community',ko:'우리 동네'},{en:'Changes Over Time',ko:'시간과 변화'},{en:'Animals Everywhere',ko:'동물 세상'},{en:'Figure It Out',ko:'알아내 보자'},{en:'Together We Can!',ko:'함께라면 할 수 있어'},{en:'Challenge: Long Sentences',ko:'도전! 긴 문장'},{en:'Families and Friends',ko:'가족과 친구'},{en:'Animal Friends',ko:'동물 친구들'},{en:'Helpers and the Sky',ko:'도우미와 하늘'},{en:'Cultures and Our Earth',ko:'문화와 지구'}];
+const UNITS=[{en:'Getting to Know Us',ko:'나를 알아가기'},{en:'Our Community',ko:'우리 동네'},{en:'Changes Over Time',ko:'시간과 변화'},{en:'Animals Everywhere',ko:'동물 세상'},{en:'Figure It Out',ko:'알아내 보자'},{en:'Together We Can!',ko:'함께라면 할 수 있어'},{en:'Challenge: Long Sentences',ko:'도전! 긴 문장'},{en:'Families and Friends',ko:'가족과 친구'},{en:'Animal Friends',ko:'동물 친구들'},{en:'Helpers and the Sky',ko:'도우미와 하늘'},{en:'Cultures and Our Earth',ko:'문화와 지구'},{en:'Heroes and Good Citizens',ko:'영웅과 좋은 시민'}];
 // 학년 탭에 보여 주는 단원 번호. 새 단원은 UNITS·WEEKS 뒤에 붙이고 여기에 번호를 추가
-const GRADES=[{n:'🌱 1학년',units:[0,1,2,3,4,5]},{n:'🌿 2학년',units:[7,8,9,10]},{n:'🔥 도전',units:[6]}];
+const GRADES=[{n:'🌱 1학년',units:[0,1,2,3,4,5]},{n:'🌿 2학년',units:[7,8,9,10,11]},{n:'🔥 도전',units:[6]}];
 const ORDER=GRADES.flatMap(g=>g.units);
 const gradeOf=u=>Math.max(0,GRADES.findIndex(g=>g.units.includes(u)));
 const unitNo=u=>GRADES[gradeOf(u)].units.indexOf(u)+1;
@@ -2012,6 +2012,47 @@ const WEEKS=[
      ["Did you see a rainbow?","무지개를 본 적 있니?","Yes, I saw a rainbow once.","응, 한 번 본 적 있어."],
      ["When will the flowers bloom?","꽃은 언제 피니?","They will bloom soon.","곧 필 거야."],
      ["Can trees talk?","나무가 말할 수 있니?","No, but I can talk to a tree.","아니, 하지만 나는 나무에게 말을 걸 수 있어."]]},
+ /* ----- 2학년 Unit 5 (주제와 빈출 단어는 Wonders 2학년 참고, 문장은 새로 만듦) ----- */
+ {e:'🦸',theme:'Our Heroes',ko:'우리의 영웅',
+  words:[["body","몸","🧍"],["build","짓다","🏗️"],["head","머리","🙂"],["heard","들었다","🔊"],["minutes","분","⏱️"],["pushed","밀었다","👐"]],
+  s:[["What can a hero build?","영웅은 무엇을 지을 수 있니?","She can build a strong house.","그녀는 튼튼한 집을 지을 수 있어."],
+     ["What did you hear at the park?","공원에서 무엇이 들렸니?","I heard a loud call for help.","도와 달라는 큰 소리가 들렸어."],
+     ["How long did the hero run?","영웅은 얼마나 오래 달렸니?","She ran for ten minutes.","그녀는 십 분 동안 달렸어."],
+     ["What did the boy do with the box?","소년은 상자로 무엇을 했니?","He pushed the heavy box.","그는 무거운 상자를 밀었어."],
+     ["What part of the body helps us think?","몸의 어느 부분이 생각하게 해 주니?","Our head helps us think.","우리의 머리가 생각하게 도와줘."],
+     ["Who cleaned the room?","누가 방을 청소했니?","I cleaned it myself.","내가 직접 청소했어."]]},
+ {e:'🤝',theme:'Kind Heroes',ko:'마음 따뜻한 영웅',
+  words:[["busy","바쁜","🏃"],["happy","행복한","😊"],["laugh","웃다","😂"],["love","사랑하다","💖"],["please","제발, ~해 주세요","🙏"],["several","여럿의","✌️"]],
+  s:[["Why is the nurse busy?","간호사는 왜 바쁘니?","She has several people to help.","도와줄 사람이 여럿 있어."],
+     ["How do you feel when you help?","도울 때 기분이 어떠니?","I feel happy when I help.","도우면 나는 행복해."],
+     ["What do you do for a sad friend?","슬픈 친구를 위해 무엇을 하니?","I make my friend laugh.","친구를 웃게 해 줘."],
+     ["Who do you love?","누구를 사랑하니?","I love my kind teacher.","나는 친절한 선생님을 사랑해."],
+     ["How do you ask for help?","도움을 어떻게 청하니?","I say please and thank you.","부탁해요, 고마워요 하고 말해."],
+     ["Are heroes always busy?","영웅은 늘 바쁘니?","Yes, they are busy, but they smile.","응, 바쁘지만 웃어."]]},
+ {e:'📖',theme:'Good Citizens',ko:'좋은 시민',
+  words:[["along","~을 따라","🛤️"],["always","항상","📆"],["draw","그리다","✏️"],["during","~ 동안","🕒"],["nothing","아무것도 없음","🈳"],["story","이야기","📖"]],
+  s:[["What does a good citizen do?","좋은 시민은 무엇을 하니?","A good citizen always helps others.","좋은 시민은 항상 다른 사람을 도와."],
+     ["How do we walk to school?","우리는 학교에 어떻게 걸어가니?","We walk along the sidewalk.","우리는 인도를 따라 걸어."],
+     ["What do we do during class?","수업 시간에는 무엇을 하니?","We listen to the teacher during class.","수업 시간에는 선생님 말씀을 들어."],
+     ["What can you draw for the park?","공원을 위해 무엇을 그릴 수 있니?","I can draw a sign for the park.","공원을 위한 표지판을 그릴 수 있어."],
+     ["What is in the box?","상자에 무엇이 있니?","There is nothing in the box.","상자 안에는 아무것도 없어."],
+     ["What is your favorite story?","가장 좋아하는 이야기는 무엇이니?","My favorite story is about a kind king.","내가 좋아하는 이야기는 친절한 왕 이야기야."]]},
+ {e:'🏙️',theme:'My Community',ko:'우리 동네 사람들',
+  words:[["city","도시","🏙️"],["father","아버지","👨"],["mother","어머니","👩"],["o'clock","~시 정각","🕕"],["questions","질문","❓"],["sure","물론","👌"]],
+  s:[["What is your city like?","네 도시는 어떠니?","My city has a big park.","우리 도시에는 큰 공원이 있어."],
+     ["Who works in a bank?","은행에서 누가 일하니?","My father works in a bank.","우리 아버지가 은행에서 일하셔."],
+     ["Who cooks dinner at home?","집에서 누가 저녁을 만드니?","My mother cooks dinner.","어머니가 저녁을 만드셔."],
+     ["What time do you eat dinner?","저녁을 몇 시에 먹니?","We eat dinner at six o'clock.","우리는 여섯 시에 저녁을 먹어."],
+     ["Do you have questions about the rules?","규칙에 대해 질문이 있니?","Yes, I have two questions.","응, 질문이 두 개 있어."],
+     ["Can I ask you for help?","네게 도움을 청해도 될까?","Sure, I can help you.","물론이지, 도와줄 수 있어."]]},
+ {e:'⚖️',theme:'Rights and Rules',ko:'권리와 규칙',
+  words:[["children","어린이들","🧒"],["everybody","모든 사람","🙌"],["paper","종이","📄"],["person","사람","🙋"],["voice","목소리","🎤"],["words","말, 낱말","💬"]],
+  s:[["Who needs a safe home?","누가 안전한 집이 필요하니?","Every person needs a safe home.","모든 사람에게는 안전한 집이 필요해."],
+     ["Do children have rights?","어린이에게도 권리가 있니?","Yes, children have the right to learn.","응, 어린이도 배울 권리가 있어."],
+     ["Should everybody follow the rules?","모든 사람이 규칙을 따라야 하니?","Yes, everybody should follow the rules.","응, 모두가 규칙을 따라야 해."],
+     ["Where do we write the rules?","규칙은 어디에 쓰니?","We write the rules on paper.","규칙을 종이에 써."],
+     ["How can you share your idea?","네 생각을 어떻게 나눌 수 있니?","I can use my voice.","내 목소리를 낼 수 있어."],
+     ["What are good words to use?","어떤 말을 쓰면 좋을까?","Kind words help everyone.","친절한 말은 모두에게 도움이 돼."]]},
 ];
 var lessonOpen=false;
 st.eng=Object.assign({stars:{},done:{},review:[]},st.eng||{});
