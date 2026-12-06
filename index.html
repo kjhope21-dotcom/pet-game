@@ -499,7 +499,7 @@ const W=540,H=960,S=Math.min(3,Math.max(2,Math.ceil(Math.max(Math.min(screen.wid
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 cv.width=W*S;cv.height=H*S;
 ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-const BUILD='2026-12-06d'; // 새 버전을 올릴 때 version.json과 함께 바꿈
+const BUILD='2026-12-06e'; // 새 버전을 올릴 때 version.json과 함께 바꿈
 const FONT='"Jua","Malgun Gothic","Apple SD Gothic Neo",sans-serif';
 const EMOJI='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -1544,15 +1544,15 @@ addEventListener('pointerup',firstGreet,true);addEventListener('keydown',firstGr
 <script>
 "use strict";
 /* =====================================================================
-   영어 교실 - Unit 1 (Getting to Know Us), Unit 2 (Our Community), Unit 3 (Changes Over Time), Unit 4 (Animals Everywhere), Unit 5 (Figure It Out), Unit 6 (Together We Can!), 도전 단계(긴 문장, 게임 자체 구성), 2학년 Unit 1·2·3
+   영어 교실 - Unit 1 (Getting to Know Us), Unit 2 (Our Community), Unit 3 (Changes Over Time), Unit 4 (Animals Everywhere), Unit 5 (Figure It Out), Unit 6 (Together We Can!), 도전 단계(긴 문장, 게임 자체 구성), 2학년 Unit 1·2·3·4
    주차 주제와 빈출 단어는 McGraw Hill Wonders 1학년 구성표를 참고했고,
    질문/대답 문장은 이 게임용으로 새로 만든 것입니다.
    문장 형식: [펫의 질문, 질문 뜻, 아이가 만들 대답, 대답 뜻]
    ===================================================================== */
 // 주차는 단원 순서대로 5개씩 이어 붙임 (저장 기록의 번호가 유지되도록 뒤에만 추가)
-const UNITS=[{en:'Getting to Know Us',ko:'나를 알아가기'},{en:'Our Community',ko:'우리 동네'},{en:'Changes Over Time',ko:'시간과 변화'},{en:'Animals Everywhere',ko:'동물 세상'},{en:'Figure It Out',ko:'알아내 보자'},{en:'Together We Can!',ko:'함께라면 할 수 있어'},{en:'Challenge: Long Sentences',ko:'도전! 긴 문장'},{en:'Families and Friends',ko:'가족과 친구'},{en:'Animal Friends',ko:'동물 친구들'},{en:'Helpers and the Sky',ko:'도우미와 하늘'}];
+const UNITS=[{en:'Getting to Know Us',ko:'나를 알아가기'},{en:'Our Community',ko:'우리 동네'},{en:'Changes Over Time',ko:'시간과 변화'},{en:'Animals Everywhere',ko:'동물 세상'},{en:'Figure It Out',ko:'알아내 보자'},{en:'Together We Can!',ko:'함께라면 할 수 있어'},{en:'Challenge: Long Sentences',ko:'도전! 긴 문장'},{en:'Families and Friends',ko:'가족과 친구'},{en:'Animal Friends',ko:'동물 친구들'},{en:'Helpers and the Sky',ko:'도우미와 하늘'},{en:'Cultures and Our Earth',ko:'문화와 지구'}];
 // 학년 탭에 보여 주는 단원 번호. 새 단원은 UNITS·WEEKS 뒤에 붙이고 여기에 번호를 추가
-const GRADES=[{n:'🌱 1학년',units:[0,1,2,3,4,5]},{n:'🌿 2학년',units:[7,8,9]},{n:'🔥 도전',units:[6]}];
+const GRADES=[{n:'🌱 1학년',units:[0,1,2,3,4,5]},{n:'🌿 2학년',units:[7,8,9,10]},{n:'🔥 도전',units:[6]}];
 const ORDER=GRADES.flatMap(g=>g.units);
 const gradeOf=u=>Math.max(0,GRADES.findIndex(g=>g.units.includes(u)));
 const unitNo=u=>GRADES[gradeOf(u)].units.indexOf(u)+1;
@@ -1971,6 +1971,47 @@ const WEEKS=[
      ["Why are you sad?","왜 슬프니?","I didn't win, but I did my best.","이기지 못했지만 최선을 다했어."],
      ["What will you give your friend?","친구에게 무엇을 줄 거니?","I will give my friend a picture.","친구에게 그림을 한 장 줄 거야."],
      ["Where do you live?","너는 어디에 사니?","I live in a small town near a river.","나는 강 근처의 작은 마을에 살아."]]},
+ /* ----- 2학년 Unit 4 (주제와 빈출 단어는 Wonders 2학년 참고, 문장은 새로 만듦) ----- */
+ {e:'🌏',theme:'Kids Around the World',ko:'세계의 어린이들',
+  words:[["colors","색깔","🎨"],["don't","~하지 않는다","🚫"],["eat","먹다","🍚"],["many","많은","🔟"],["morning","아침","🌅"],["sleep","자다","😴"]],
+  s:[["What do kids eat in the morning?","아이들은 아침에 무엇을 먹니?","Many kids eat rice and eggs.","많은 아이들이 밥과 달걀을 먹어."],
+     ["Do all kids eat the same food?","모든 아이들이 같은 음식을 먹니?","No, they don't eat the same food.","아니, 같은 음식을 먹지는 않아."],
+     ["What colors do you see on the flag?","깃발에서 무슨 색이 보이니?","The flag has three colors.","깃발에는 세 가지 색이 있어."],
+     ["Where do kids sleep in a cold place?","추운 곳에서 아이들은 어디에서 자니?","They sleep in a warm house.","따뜻한 집에서 자."],
+     ["What do you do in the morning?","아침에 무엇을 하니?","I wash my face and go to school.","세수를 하고 학교에 가."],
+     ["How is your school day?","학교생활은 어떠니?","It is very fun, and I like it.","아주 재미있고 마음에 들어."]]},
+ {e:'🏘️',theme:'Places Around the World',ko:'세계 여러 곳',
+  words:[["animal","동물","🐪"],["building","건물","🏢"],["found","찾았다","🔍"],["from","~에서 온","🛬"],["today","오늘","📅"],["watch","보다","📺"]],
+  s:[["Where is your new friend from?","새 친구는 어디에서 왔니?","My new friend is from Spain.","내 새 친구는 스페인에서 왔어."],
+     ["Which animal lives in the desert?","사막에는 어떤 동물이 사니?","A camel is a big animal in the desert.","낙타는 사막에 사는 큰 동물이야."],
+     ["What building is that?","저 건물은 무엇이니?","That building is a big library.","저 건물은 큰 도서관이야."],
+     ["What did you find at the beach?","바닷가에서 무엇을 찾았니?","I found a pretty shell.","예쁜 조개껍데기를 찾았어."],
+     ["What do you watch on Saturday?","토요일에 무엇을 보니?","I watch a movie with my family.","가족과 함께 영화를 봐."],
+     ["What is special today?","오늘은 무엇이 특별하니?","Today we learn about other countries.","오늘은 다른 나라에 대해 배워."]]},
+ {e:'🌋',theme:'Earth Changes',ko:'지구의 변화',
+  words:[["ago","~ 전에","⏳"],["everyone","모두","🧑‍🤝‍🧑"],["heavy","강한, 무거운","🏋️"],["people","사람들","👥"],["problem","문제","🧩"],["warm","따뜻한","🌡️"]],
+  s:[["What does heavy rain do?","폭우는 무엇을 하니?","Heavy rain can wash the soil away.","폭우는 흙을 씻어 내릴 수 있어."],
+     ["What happened long ago?","아주 오래전에는 무슨 일이 있었니?","A big volcano woke up long ago.","아주 오래전에 큰 화산이 깨어났어."],
+     ["Who can help with this problem?","이 문제를 누가 도울 수 있니?","Everyone can help with the problem.","모두가 그 문제를 도울 수 있어."],
+     ["Why is the Earth warm?","지구는 왜 따뜻하니?","The sun makes the Earth warm.","해가 지구를 따뜻하게 해."],
+     ["How do people stay safe in a storm?","사람들은 폭풍 속에서 어떻게 안전하게 지내니?","People stay inside the house.","사람들은 집 안에 머물러."],
+     ["What can we do to help the Earth?","지구를 돕기 위해 무엇을 할 수 있니?","We can clean up and save water.","청소하고 물을 아낄 수 있어."]]},
+ {e:'🌪️',theme:'Weather and Seasons',ko:'날씨와 계절',
+  words:[["again","다시","↩️"],["behind","~ 뒤에","🔙"],["eyes","눈","👀"],["gone","사라진","💨"],["inside","~ 안에","🏠"],["young","어린","🐣"]],
+  s:[["What happened after the storm?","폭풍이 지난 뒤 무슨 일이 있었니?","The sky was clear again.","하늘이 다시 맑아졌어."],
+     ["Where is the sun?","해는 어디에 있니?","The sun is behind the clouds.","해는 구름 뒤에 있어."],
+     ["What can your eyes see?","네 눈은 무엇을 볼 수 있니?","My eyes can see the stars.","내 눈은 별을 볼 수 있어."],
+     ["Where do young animals stay in winter?","어린 동물들은 겨울에 어디에 머무니?","Young animals stay inside the nest.","어린 동물들은 둥지 안에 머물러."],
+     ["What happened to the leaves?","나뭇잎은 어떻게 되었니?","They turned red and fell down.","빨갛게 변해서 떨어졌어."],
+     ["Is the snow still here?","눈이 아직 여기 있니?","No, the snow is gone.","아니, 눈이 다 사라졌어."]]},
+ {e:'🌿',theme:'Poems About Nature',ko:'자연을 노래한 시',
+  words:[["among","~ 사이에","🌳"],["knew","알았다","🧠"],["never","절대 ~않는","⛔"],["once","한 번","☝️"],["soon","곧","⏰"],["talk","말하다","🗣️"]],
+  s:[["Where do the flowers grow?","꽃은 어디에서 자라니?","Flowers grow among the green grass.","꽃은 초록 풀 사이에서 자라."],
+     ["What did the little bird know?","작은 새는 무엇을 알았니?","The bird knew it was spring.","새는 봄이 온 것을 알았어."],
+     ["Do you play in a big storm?","큰 폭풍 속에서 노니?","No, I never play in a storm.","아니, 폭풍 속에서는 절대 안 놀아."],
+     ["Did you see a rainbow?","무지개를 본 적 있니?","Yes, I saw a rainbow once.","응, 한 번 본 적 있어."],
+     ["When will the flowers bloom?","꽃은 언제 피니?","They will bloom soon.","곧 필 거야."],
+     ["Can trees talk?","나무가 말할 수 있니?","No, but I can talk to a tree.","아니, 하지만 나는 나무에게 말을 걸 수 있어."]]},
 ];
 var lessonOpen=false;
 st.eng=Object.assign({stars:{},done:{},review:[]},st.eng||{});
