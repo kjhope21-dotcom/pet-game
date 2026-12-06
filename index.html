@@ -413,6 +413,21 @@ body.soft.calm .pbox,body.soft.calm .dexbox{background:linear-gradient(180deg,#4
 body.soft.calm #eng{background:linear-gradient(180deg,#2b3b4b,#323648 60%,#3a3446)}
 body.soft.calm .eb,body.soft.calm .pb,body.soft.calm .dexbtns button{background:linear-gradient(180deg,#7a7fa6,#5e6288);box-shadow:0 .8cqw 0 #444767}
 body.soft.calm .eb.go,body.soft.calm .pb.go{background:linear-gradient(180deg,#6c9f89,#4e8070);box-shadow:0 .8cqw 0 #3a6055}
+/* ----- 그만하기 ----- */
+#byebtn{position:absolute;left:3cqw;top:57cqw;pointer-events:auto;background:rgba(20,16,50,.55);color:#fff;border-radius:5cqw;padding:1.4cqw 3.2cqw;font:inherit;font-size:3.4cqw;cursor:pointer;border:.4cqw solid rgba(255,255,255,.25)}
+body.soft #byebtn{background:linear-gradient(180deg,rgba(76,88,122,.92),rgba(44,52,80,.92))}
+body.soft.calm #byebtn{background:linear-gradient(180deg,rgba(62,70,98,.94),rgba(40,46,70,.94));border-color:rgba(255,255,255,.16)}
+.mgmode #byebtn{display:none}
+#bye{position:absolute;inset:0;z-index:46;display:none;align-items:center;justify-content:center;pointer-events:auto;color:#eef3ea;text-align:center;background:linear-gradient(180deg,#2c3a5a,#232a44)}
+#bye.open{display:flex;animation:dexin .8s ease}
+#bye .in{width:84%}
+#bye i{font-style:normal;font-size:20cqw;display:block}
+#bye h2{font-size:6.4cqw;margin:2cqw 0 3cqw}
+#bye p{font-size:4.4cqw;line-height:1.8;margin:0 0 3cqw}
+#bye p.sub{font-size:3.6cqw;opacity:.85;margin-bottom:5cqw}
+#bye b{color:#f2dc9a}
+#bye button{border:0;border-radius:5cqw;padding:3cqw 8cqw;font:inherit;font-size:4.6cqw;color:#fff;background:#4b8670;cursor:pointer}
+#rest button.alt{background:transparent;border:.4cqw solid rgba(255,255,255,.3);font-size:3.6cqw;padding:2.4cqw 5cqw;margin-left:2cqw}
 </style>
 </head>
 <body>
@@ -425,8 +440,7 @@ body.soft.calm .eb.go,body.soft.calm .pb.go{background:linear-gradient(180deg,#6
       <div id="xpwrap"><i id="xpfill"></i></div>
       <div id="coins">🪙 <span id="coinv">0</span></div>
       <button id="mute" title="소리">🔊</button>
-      <button id="dexbtn" title="펫 도감">📖</button>
-    </div>
+      <button id="dexbtn" title="펫 도감">📖</button>    </div>
     <div id="stats">
       <div class="stat" id="s_hunger" style="--c:#ffb347"><b>🍖</b><div class="bar"><i></i></div><small>배부름</small></div>
       <div class="stat" id="s_fun" style="--c:#ff7ab8"><b>💖</b><div class="bar"><i></i></div><small>기분</small></div>
@@ -449,6 +463,7 @@ body.soft.calm .eb.go,body.soft.calm .pb.go{background:linear-gradient(180deg,#6
     <div id="tray"></div>
     <button id="engbtn">📚 영어 교실</button>
     <button id="daybtn">🎁 오늘의 선물</button>
+    <button id="byebtn">👋 그만하기</button>
     <button id="rankbtn" title="내 등급"></button>
     <button id="ep" title="영어 포인트 현황">📘 영어 포인트 <b id="epv">0</b><small id="eptoday"></small></button>
     <button id="fsbtn" title="전체 화면">⛶</button>
@@ -460,6 +475,7 @@ body.soft.calm .eb.go,body.soft.calm .pb.go{background:linear-gradient(180deg,#6
     </div>
     <div id="browsernote"></div>
     <div id="rest"></div>
+    <div id="bye"></div>
     <div id="toast"></div>
     <div id="banner"></div>
     <div id="hint"></div>
@@ -483,7 +499,7 @@ const W=540,H=960,S=Math.min(3,Math.max(2,Math.ceil(Math.max(Math.min(screen.wid
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 cv.width=W*S;cv.height=H*S;
 ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-const BUILD='2026-12-06a'; // 새 버전을 올릴 때 version.json과 함께 바꿈
+const BUILD='2026-12-06b'; // 새 버전을 올릴 때 version.json과 함께 바꿈
 const FONT='"Jua","Malgun Gothic","Apple SD Gothic Neo",sans-serif';
 const EMOJI='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -2674,6 +2690,7 @@ popEl.addEventListener('click',e=>{
   else if(a==='goeng'){closePop();openEng()}
   else if(a==='resume'){closePop();openEng();if(window.lessonOpen){window.introLater=true;resumeStudy()}}
   else if(a==='later'){closePop();sfx.pop();setTimeout(afterIntro,400)}
+  else if(a==='bye'){closePop();startBye()}
   else if(a==='exam'){closePop();startExam()}
   else if(a==='getchar')getChar(+v)
   else if(a==='backshop'){sfx.pop();renderShop()}
@@ -2771,16 +2788,47 @@ document.addEventListener('fullscreenchange',updateFsBtn);addEventListener('resi
 <script>
 "use strict";
 /* ----- 편안한 색 적용 · 20분마다 눈 쉬는 시간 ----- */
+/* ----- 그만하기: 작별 인사와 오늘 요약 ----- */
+function openBye(){
+  const d=epDay(),n=(st.eng.days[dayKey()]||{}).ok||0;
+  openPop('bye',`<h2>👋 오늘은 여기까지 할까요?</h2>
+  <p class="eprule rwhere">오늘 만든 문장 <b>${n}</b>개<br>모은 영어 포인트 <b>+${d.got}</b><br><small>지금 📘 ${st.ep} · ${RANKS[st.rank].e} ${RANKS[st.rank].n}</small></p>
+  <div class="row"><button class="pb dim" data-p="close">더 놀래요</button><button class="pb go" data-p="bye">👋 안녕!</button></div>`);
+}
+function startBye(){
+  window.speechSynthesis&&speechSynthesis.cancel();dropFoods();closeTray();save();
+  if(st.sleeping)wake(true);
+  say('오늘도 고마워요! 내일 또 만나요 💖',3.6);
+  pet.vy=-620;pet.air=true;pet.happy=2.6;burstEmoji(pet.x,pet.y-140,['💖','👋','✨'],lively(10),240);sfx.hello();
+  setTimeout(showBye,2800);
+}
+function showBye(){
+  const d=epDay(),n=(st.eng.days[dayKey()]||{}).ok||0,r=resumeInfo();
+  $('bye').innerHTML=`<div class="in"><i>🌙</i><h2>오늘도 수고했어요!</h2>
+  <p>오늘 만든 문장 <b>${n}</b>개 · 📘 <b>+${d.got}</b><br>지금 포인트 ${st.ep} · ${RANKS[st.rank].e} ${RANKS[st.rank].n}</p>
+  <p class="sub">${r?'다음에 열면 이어서 공부할 수 있어요 📚':'내일 또 같이 놀아요!'}<br>이제 화면을 닫아도 돼요.</p>
+  <button>☀️ 다시 놀기</button></div>`;
+  $('bye').classList.add('open');sfx.zzz();save();
+}
+$('bye').addEventListener('click',e=>{
+  if(!e.target.closest('button'))return;
+  unlock();$('bye').classList.remove('open');played=0;sfx.pop();setTimeout(()=>{say(nameGa(st.name)+' 다시 만나서 반가워요! 😆',2.4);sfx.hello()},300);
+});
+$('byebtn').addEventListener('click',()=>{
+  unlock();
+  if(mg||evo||window.lessonOpen||window.popOpen){toast('지금 하는 것을 마치고 눌러 주세요');return}
+  sfx.pop();openBye();
+});
 function applyComfort(){document.body.classList.toggle('soft',soft());document.body.classList.toggle('calm',calmLook())}
 applyComfort();
 const REST_EVERY=20*60,REST_SEC=20;
 let played=0,restLeft=0,hiddenAt=0;
 function openRest(){
   restLeft=REST_SEC;window.speechSynthesis&&speechSynthesis.cancel();
-  $('rest').innerHTML=`<div class="in"><i>🌳</i><h2>눈 쉬는 시간</h2><p>화면에서 눈을 떼고<br>창밖이나 <b>먼 곳</b>을 바라봐요.<br>눈을 천천히 깜빡여도 좋아요.</p><button disabled>${restLeft}초</button></div>`;
+  $('rest').innerHTML=`<div class="in"><i>🌳</i><h2>눈 쉬는 시간</h2><p>화면에서 눈을 떼고<br>창밖이나 <b>먼 곳</b>을 바라봐요.<br>눈을 천천히 깜빡여도 좋아요.</p><button disabled>${restLeft}초</button><button class="alt" data-bye="1">👋 그만할래요</button></div>`;
   $('rest').classList.add('open');
 }
-$('rest').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&!b.disabled){$('rest').classList.remove('open');played=0;unlock();sfx.pop()}});
+$('rest').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&b.dataset.bye){$('rest').classList.remove('open');played=0;unlock();startBye();return}if(b&&!b.disabled){$('rest').classList.remove('open');played=0;unlock();sfx.pop()}});
 function restTick(){
   if(document.hidden)return;
   if($('rest').classList.contains('open')){
