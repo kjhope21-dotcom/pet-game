@@ -499,7 +499,7 @@ const W=540,H=960,S=Math.min(3,Math.max(2,Math.ceil(Math.max(Math.min(screen.wid
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 cv.width=W*S;cv.height=H*S;
 ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-const BUILD='2026-12-06b'; // 새 버전을 올릴 때 version.json과 함께 바꿈
+const BUILD='2026-12-06c'; // 새 버전을 올릴 때 version.json과 함께 바꿈
 const FONT='"Jua","Malgun Gothic","Apple SD Gothic Neo",sans-serif';
 const EMOJI='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -2259,6 +2259,24 @@ function finishQuiz(){
   save();
 }
 
+/* ----- 문제 풀다가 나갈 때 ----- */
+function askLeave(){
+  engToken++;eng.view='leave';sfx.pop();
+  const n=Q.list.length,done=Q.i+(Q.solved?1:0);
+  let msg;
+  if(Q.exam)msg='시험은 다음에 처음부터 다시 봐요.';
+  else if(Q.review)msg='복습은 다음에 다시 시작해요.';
+  else msg=done>0?`<b>${done}번째 문장</b>까지 했어요 (${done}/${n})<br>다음에 열면 이어서 할 수 있어요 📚`:'아직 푼 문장이 없어요.<br>다음에 처음부터 해도 괜찮아요.';
+  $('engtitle').textContent='그만할까요?';
+  body.innerHTML=`<p style="font-size:16cqw;margin:2cqw 0 0">🐾</p><p style="font-size:6cqw;margin:0">여기까지 할까요?</p><p class="mean" style="font-size:4.2cqw;line-height:1.8">${msg}</p><div class="ctrl"><button class="eb" data-act="keep">계속 풀기</button><button class="eb go" data-act="leave">여기까지</button></div>`;
+  engJoy=.6;
+}
+function keepGoing(){
+  eng.view='quiz';
+  if(Q.wrong){let n=0;while(n<Q.placed.length&&Q.words[Q.placed[n]]===Q.words[n])n++;Q.placed.length=n;Q.wrong=false}
+  renderQuiz();
+}
+
 /* ----- 열기 / 닫기 / 입력 ----- */
 function openEng(){
   unlock();
@@ -2283,7 +2301,9 @@ $('engbtn').onclick=openEng;
 $('eng').addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   unlock();const a=b.dataset.act,v=b.dataset.v;
-  if(a==='close')closeEng();
+  if(a==='close'){if(eng.view==='quiz'&&Q)askLeave();else closeEng()}
+  else if(a==='keep'){sfx.pop();keepGoing()}
+  else if(a==='leave'){sfx.pop();closeEng();setTimeout(startBye,900)}
   else if(a==='back'){if(eng.view==='home')closeEng();else setView('home')}
   else if(a==='home')setView('home');
   else if(a==='note')setView('note');
