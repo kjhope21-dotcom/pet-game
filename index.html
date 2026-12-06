@@ -499,7 +499,7 @@ const W=540,H=960,S=Math.min(3,Math.max(2,Math.ceil(Math.max(Math.min(screen.wid
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 cv.width=W*S;cv.height=H*S;
 ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-const BUILD='2026-12-06f'; // 새 버전을 올릴 때 version.json과 함께 바꿈
+const BUILD='2026-12-06g'; // 새 버전을 올릴 때 version.json과 함께 바꿈
 const FONT='"Jua","Malgun Gothic","Apple SD Gothic Neo",sans-serif';
 const EMOJI='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -1544,15 +1544,15 @@ addEventListener('pointerup',firstGreet,true);addEventListener('keydown',firstGr
 <script>
 "use strict";
 /* =====================================================================
-   영어 교실 - Unit 1 (Getting to Know Us), Unit 2 (Our Community), Unit 3 (Changes Over Time), Unit 4 (Animals Everywhere), Unit 5 (Figure It Out), Unit 6 (Together We Can!), 도전 단계(긴 문장, 게임 자체 구성), 2학년 Unit 1·2·3·4·5
+   영어 교실 - Unit 1 (Getting to Know Us), Unit 2 (Our Community), Unit 3 (Changes Over Time), Unit 4 (Animals Everywhere), Unit 5 (Figure It Out), Unit 6 (Together We Can!), 도전 단계(긴 문장, 게임 자체 구성), 2학년 Unit 1·2·3·4·5·6
    주차 주제와 빈출 단어는 McGraw Hill Wonders 1학년 구성표를 참고했고,
    질문/대답 문장은 이 게임용으로 새로 만든 것입니다.
    문장 형식: [펫의 질문, 질문 뜻, 아이가 만들 대답, 대답 뜻]
    ===================================================================== */
 // 주차는 단원 순서대로 5개씩 이어 붙임 (저장 기록의 번호가 유지되도록 뒤에만 추가)
-const UNITS=[{en:'Getting to Know Us',ko:'나를 알아가기'},{en:'Our Community',ko:'우리 동네'},{en:'Changes Over Time',ko:'시간과 변화'},{en:'Animals Everywhere',ko:'동물 세상'},{en:'Figure It Out',ko:'알아내 보자'},{en:'Together We Can!',ko:'함께라면 할 수 있어'},{en:'Challenge: Long Sentences',ko:'도전! 긴 문장'},{en:'Families and Friends',ko:'가족과 친구'},{en:'Animal Friends',ko:'동물 친구들'},{en:'Helpers and the Sky',ko:'도우미와 하늘'},{en:'Cultures and Our Earth',ko:'문화와 지구'},{en:'Heroes and Good Citizens',ko:'영웅과 좋은 시민'}];
+const UNITS=[{en:'Getting to Know Us',ko:'나를 알아가기'},{en:'Our Community',ko:'우리 동네'},{en:'Changes Over Time',ko:'시간과 변화'},{en:'Animals Everywhere',ko:'동물 세상'},{en:'Figure It Out',ko:'알아내 보자'},{en:'Together We Can!',ko:'함께라면 할 수 있어'},{en:'Challenge: Long Sentences',ko:'도전! 긴 문장'},{en:'Families and Friends',ko:'가족과 친구'},{en:'Animal Friends',ko:'동물 친구들'},{en:'Helpers and the Sky',ko:'도우미와 하늘'},{en:'Cultures and Our Earth',ko:'문화와 지구'},{en:'Heroes and Good Citizens',ko:'영웅과 좋은 시민'},{en:'Money, Plants, and Ideas',ko:'돈, 식물, 아이디어'}];
 // 학년 탭에 보여 주는 단원 번호. 새 단원은 UNITS·WEEKS 뒤에 붙이고 여기에 번호를 추가
-const GRADES=[{n:'🌱 1학년',units:[0,1,2,3,4,5]},{n:'🌿 2학년',units:[7,8,9,10,11]},{n:'🔥 도전',units:[6]}];
+const GRADES=[{n:'🌱 1학년',units:[0,1,2,3,4,5]},{n:'🌿 2학년',units:[7,8,9,10,11,12]},{n:'🔥 도전',units:[6]}];
 const ORDER=GRADES.flatMap(g=>g.units);
 const gradeOf=u=>Math.max(0,GRADES.findIndex(g=>g.units.includes(u)));
 const unitNo=u=>GRADES[gradeOf(u)].units.indexOf(u)+1;
@@ -2053,6 +2053,47 @@ const WEEKS=[
      ["Where do we write the rules?","규칙은 어디에 쓰니?","We write the rules on paper.","규칙을 종이에 써."],
      ["How can you share your idea?","네 생각을 어떻게 나눌 수 있니?","I can use my voice.","내 목소리를 낼 수 있어."],
      ["What are good words to use?","어떤 말을 쓰면 좋을까?","Kind words help everyone.","친절한 말은 모두에게 도움이 돼."]]},
+ /* ----- 2학년 Unit 6 (주제와 빈출 단어는 Wonders 2학년 참고, 문장은 새로 만듦) ----- */
+ {e:'💰',theme:'Money Matters',ko:'돈 이야기',
+  words:[["front","앞","🔝"],["order","주문하다","🧾"],["remember","기억하다","📝"],["someone","누군가","🧑"],["tomorrow","내일","🌤️"],["yesterday","어제","🗓️"]],
+  s:[["Where is the bank?","은행은 어디에 있니?","The bank is in front of the store.","은행은 가게 앞에 있어."],
+     ["What do you order at the shop?","가게에서 무엇을 주문하니?","I order a glass of milk.","나는 우유 한 잔을 주문해."],
+     ["Do you remember the price?","값을 기억하니?","Yes, I remember the price.","응, 값을 기억해."],
+     ["Who gave you the coin?","누가 네게 동전을 줬니?","Someone gave me a coin.","누군가 내게 동전을 줬어."],
+     ["When will you save your money?","언제 돈을 모을 거니?","I will save my money tomorrow.","내일 돈을 모을 거야."],
+     ["What did you buy yesterday?","어제 무엇을 샀니?","I bought a small toy yesterday.","어제 작은 장난감을 샀어."]]},
+ {e:'🪙',theme:'Saving and Spending',ko:'모으고 쓰기',
+  words:[["four","넷","4️⃣"],["large","큰","🐘"],["notice","알아채다","👁️"],["round","둥근","⚪"],["surprised","놀란","😲"],["hello","안녕","👋"]],
+  s:[["What shape is a coin?","동전은 무슨 모양이니?","Every coin is round.","모든 동전은 둥글어."],
+     ["How many coins do you have?","동전이 몇 개 있니?","I have four coins.","나는 동전이 네 개 있어."],
+     ["What size is the piggy bank?","저금통은 얼마나 크니?","It is a large piggy bank.","큰 저금통이야."],
+     ["What do you notice about the price?","값에 대해 무엇을 알아챘니?","I notice the price is low.","값이 싸다는 걸 알아챘어."],
+     ["How did you feel when you found money?","돈을 찾았을 때 기분이 어땠니?","I was very surprised.","아주 놀랐어."],
+     ["What do you say to the shop worker?","가게 직원에게 뭐라고 말하니?","I say hello and thank you.","안녕하세요, 고맙습니다 하고 말해."]]},
+ {e:'🌱',theme:'Plant Facts',ko:'식물 이야기',
+  words:[["above","~ 위에","⬆️"],["follow","따라가다","👣"],["listen","듣다","🎧"],["month","달, 개월","🌛"],["soft","부드러운","🧸"],["wind","바람","🌬️"]],
+  s:[["Where do the leaves grow?","잎은 어디에서 자라니?","The leaves grow above the ground.","잎은 땅 위에서 자라."],
+     ["How do plants grow tall?","식물은 어떻게 키가 크니?","They follow the light to grow tall.","빛을 따라가며 키가 커."],
+     ["What do you do in the garden?","정원에서 무엇을 하니?","I listen to the birds in the garden.","정원에서 새소리를 들어."],
+     ["How long does a seed take to sprout?","씨앗이 싹 트는 데 얼마나 걸리니?","It takes about one month.","한 달쯤 걸려."],
+     ["How does a petal feel?","꽃잎은 어떤 느낌이니?","A flower petal feels soft.","꽃잎은 부드러워."],
+     ["What moves the seeds?","무엇이 씨앗을 옮기니?","The wind moves the seeds.","바람이 씨앗을 옮겨."]]},
+ {e:'🌳',theme:'Plant Myths and Facts',ko:'식물 신화와 사실',
+  words:[["enough","충분한","✅"],["river","강","🌊"],["rough","거친","🪨"],["sometimes","가끔","🔀"],["terrible","끔찍한","😱"],["window","창문","🪟"]],
+  s:[["What does a plant need?","식물은 무엇이 필요하니?","A plant needs enough water.","식물에게는 충분한 물이 필요해."],
+     ["Where do some trees grow?","어떤 나무는 어디에서 자라니?","Some trees grow near the river.","어떤 나무는 강 가까이에서 자라."],
+     ["How does the bark feel?","나무껍질은 어떤 느낌이니?","The bark of a tree is rough.","나무껍질은 거칠어."],
+     ["Do plants grow fast?","식물은 빨리 자라니?","Sometimes a plant grows very slowly.","가끔 식물은 아주 천천히 자라."],
+     ["Where do you put the plant?","식물을 어디에 두니?","I put it by the window.","창문 옆에 둬."],
+     ["What happens without water?","물이 없으면 어떻게 되니?","No water is terrible for a plant.","물이 없는 것은 식물에게 끔찍해."]]},
+ {e:'💡',theme:'The World of Ideas',ko:'생각의 세계',
+  words:[["afternoon","오후","🌇"],["anyone","누구나","🙋"],["everything","모든 것","🌍"],["pretended","~인 척했다","🎭"],["scientist","과학자","🔬"],["trouble","곤란, 문제","🆘"]],
+  s:[["What do you do in the afternoon?","오후에는 무엇을 하니?","I make up stories in the afternoon.","오후에는 이야기를 지어내."],
+     ["Can anyone have a big idea?","누구나 큰 생각을 가질 수 있니?","Yes, anyone can have a big idea.","응, 누구나 큰 생각을 할 수 있어."],
+     ["What can your mind see?","네 상상은 무엇을 볼 수 있니?","My mind can see everything.","내 상상은 모든 것을 볼 수 있어."],
+     ["What did the girl do with the box?","소녀는 상자로 무엇을 했니?","She pretended it was a rocket.","그녀는 로켓인 척했어."],
+     ["Who asks many questions?","누가 질문을 많이 하니?","A scientist asks many questions.","과학자는 질문을 많이 해."],
+     ["What happens when you make a mistake?","실수하면 어떻게 되니?","I have trouble, but I try again.","곤란하지만 다시 해 봐."]]},
 ];
 var lessonOpen=false;
 st.eng=Object.assign({stars:{},done:{},review:[]},st.eng||{});
