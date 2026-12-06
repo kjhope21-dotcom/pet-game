@@ -8,8 +8,8 @@
 <link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
-html,body{margin:0;height:100%;background:#07070f;overflow:hidden;font-family:"Jua","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;font-weight:700}
-#stage{position:fixed;left:50%;top:50%;width:min(100vw,calc(100vh*9/16));width:min(100vw,calc(100dvh*9/16));height:min(100vh,calc(100vw*16/9));height:min(100dvh,calc(100vw*16/9));transform:translate(-50%,-50%);container-type:size;overflow:hidden;background:#000;box-shadow:0 0 80px rgba(120,100,255,.35)}
+html,body{margin:0;height:100%;background:#07070f;overflow:hidden;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;font-family:"Jua","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;font-weight:700}
+#stage{position:fixed;inset:0;margin:auto;width:min(100vw,calc(100vh*9/16));width:min(100vw,calc(100dvh*9/16));height:min(100vh,calc(100vw*16/9));height:min(100dvh,calc(100vw*16/9));container-type:size;overflow:hidden;background:#000;box-shadow:0 0 80px rgba(120,100,255,.35)}
 canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
 #hud{position:absolute;inset:0;pointer-events:none;color:#fff}
 #hud button{pointer-events:auto}
@@ -388,11 +388,37 @@ body.soft #banner.go{animation-name:bannerSoft}
 .contnote{text-align:center;margin:1.4cqw 0 0}
 .eprule.rwhere{font-size:4.4cqw;line-height:1.7;text-align:center;margin-bottom:3cqw}
 .rwhere b{font-size:5cqw}
+/* ----- 선명도 / 색 분위기 ----- */
+canvas{image-rendering:auto}
+#grade{position:absolute;inset:0;pointer-events:none;display:none;background:linear-gradient(180deg,rgba(84,96,150,.13) 0%,rgba(255,228,196,.04) 52%,rgba(46,36,78,.2) 100%)}
+body.calm #grade{display:block}
+/* 차분: 채도를 더 낮추고 한 가지 톤으로 맞춘 색 */
+body.soft.calm #badge,body.soft.calm .stat,body.soft.calm #coins,body.soft.calm #mute,body.soft.calm #dexbtn{background:linear-gradient(180deg,rgba(62,70,98,.94),rgba(40,46,70,.94));border-color:rgba(255,255,255,.16);box-shadow:0 .8cqw 2cqw rgba(16,20,38,.28)}
+body.soft.calm #coins{border-color:#c9b283;color:#eadfc0}
+body.soft.calm .stat{background:rgb(50,58,86)}
+body.soft.calm #s_hunger{--c:#d2a574!important}body.soft.calm #s_fun{--c:#c996ac!important}body.soft.calm #s_energy{--c:#cdbb7c!important}body.soft.calm #s_clean{--c:#86b3c0!important}
+body.soft.calm #lv{background:linear-gradient(135deg,#cdb27c,#b38c63)}
+body.soft.calm #xpfill{background:linear-gradient(90deg,#8cb4b6,#a39cc4,#c5a2b8)}
+body.soft.calm .btn{border-color:rgba(255,255,255,.2);box-shadow:0 1cqw 0 var(--c3),0 2cqw 3cqw rgba(16,20,38,.26)}
+body.soft.calm #b_feed{--c1:#c3a182!important;--c2:#a5805f!important;--c3:#7a5e46!important}
+body.soft.calm #b_play{--c1:#8c94b6!important;--c2:#6b7399!important;--c3:#4e5575!important}
+body.soft.calm #b_wash{--c1:#82a9b5!important;--c2:#5f8996!important;--c3:#456772!important}
+body.soft.calm #b_sleep{--c1:#9c94b3!important;--c2:#7b7396!important;--c3:#5b5473!important}
+body.soft.calm #b_color{--c1:#bb99a8!important;--c2:#9a7787!important;--c3:#765766!important}
+body.soft.calm #b_acc{--c1:#c0ad82!important;--c2:#a28d62!important;--c3:#7b6a49!important}
+body.soft.calm #engbtn{background:linear-gradient(135deg,#6b9c93,#52807f);border-color:rgba(255,255,255,.7);box-shadow:0 .9cqw 0 #3b6061}
+body.soft.calm #daybtn{background:linear-gradient(135deg,#c49b80,#a97a7c);box-shadow:0 .9cqw 0 #84605f}
+body.soft.calm #ep{border-color:#a9c2c8;background:linear-gradient(135deg,#50697f,#484f78)}
+body.soft.calm .pbox,body.soft.calm .dexbox{background:linear-gradient(180deg,#444b6c,#2f354e);border-color:#939bbb}
+body.soft.calm #eng{background:linear-gradient(180deg,#2b3b4b,#323648 60%,#3a3446)}
+body.soft.calm .eb,body.soft.calm .pb,body.soft.calm .dexbtns button{background:linear-gradient(180deg,#7a7fa6,#5e6288);box-shadow:0 .8cqw 0 #444767}
+body.soft.calm .eb.go,body.soft.calm .pb.go{background:linear-gradient(180deg,#6c9f89,#4e8070);box-shadow:0 .8cqw 0 #3a6055}
 </style>
 </head>
 <body>
 <div id="stage">
   <canvas id="cv"></canvas>
+  <div id="grade"></div>
   <div id="hud">
     <div id="top">
       <div id="badge"><span id="lv">Lv.1</span><span id="pname" title="이름 바꾸기">뭉이</span></div>
@@ -451,9 +477,13 @@ body.soft #banner.go{animation-name:bannerSoft}
 <script>
 "use strict";
 /* =====================  기본 설정  ===================== */
-const W=540,H=960,S=Math.min(3,Math.max(2,Math.ceil(Math.min(screen.width,screen.height)*(window.devicePixelRatio||1)/540))),GROUND=700,GRAV=1900;
+const DPR=window.devicePixelRatio||1,SHOWH=Math.min(window.innerHeight||0,(window.innerWidth||0)*16/9);
+// 화면에 실제로 보이는 크기보다 작게 그리면 흐려지므로, 보이는 높이 기준으로도 따져 정함
+const W=540,H=960,S=Math.min(3,Math.max(2,Math.ceil(Math.max(Math.min(screen.width,screen.height)*DPR/540,SHOWH*DPR/960)))),GROUND=700,GRAV=1900;
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 cv.width=W*S;cv.height=H*S;
+ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+const BUILD='2026-12-06a'; // 새 버전을 올릴 때 version.json과 함께 바꿈
 const FONT='"Jua","Malgun Gothic","Apple SD Gothic Neo",sans-serif';
 const EMOJI='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -654,7 +684,11 @@ const bugs=[...Array(22)].map(()=>({x:rnd(0,W),y:rnd(300,820),ph:rnd(0,7),sp:rnd
 const mix=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
 // 편안한 색(기본): 채도와 밝기를 낮추고 살짝 따뜻하게. st.comfort===0이면 선명한 색
 const soft=()=>st.comfort!==0;
-const tone=a=>{if(!soft())return a;const g=a[0]*.3+a[1]*.59+a[2]*.11;return a.map((v,i)=>clamp((v+(g-v)*.3)*.92+[7,4,-3][i],0,255))};
+// 색감 3단계: 2=차분(기본), 1=편안, 0=선명. 예전에 편안으로 쓰던 사람도 한 번 차분으로 바꿔 줌
+if(!st.lookV2){st.lookV2=1;if(st.comfort!==0)st.comfort=2}
+const calmLook=()=>st.comfort===2;
+const lookName=()=>st.comfort===0?'🌈 선명':st.comfort===2?'🍃 차분':'👁️ 편안';
+const tone=a=>{if(!soft())return a;const k=calmLook()?.46:.3,b=calmLook()?.9:.92,g=a[0]*.3+a[1]*.59+a[2]*.11;return a.map((v,i)=>clamp((v+(g-v)*k)*b+[7,4,-3][i],0,255))};
 const rgb=a=>`rgb(${a[0]|0},${a[1]|0},${a[2]|0})`;
 let tod=.1,day=1;
 
@@ -1172,7 +1206,7 @@ function drawPet(){
   const c=pet,stg=st.stage,R=sizeOf(),t=time,hu=st.hue,fl=c.flash;
   drawShadow();
   const spc=SPECIES[st.sp]||SPECIES[0];
-  const col=(s,l)=>{const L=clamp(l+spc.lit,0,97);return `hsl(${hu},${s*spc.sat*(1-fl*.7)*(soft()?.74:1)}%,${L+(100-L)*fl}%)`};
+  const col=(s,l)=>{const L=clamp(l+spc.lit,0,97);return `hsl(${hu},${s*spc.sat*(1-fl*.7)*(soft()?(calmLook()?.64:.74):1)}%,${L+(100-L)*fl}%)`};
   const wcol=l=>`hsl(${hu},${16*(1-fl)}%,${l+(100-l)*fl}%)`;
   const bellyCol=spc.belly==='white'?wcol(96):spc.belly==='cream'?`hsl(44,85%,${82+fl*18}%)`:col(85,90);
   const sleeping=st.sleeping,mood=c.mood;
@@ -2461,9 +2495,9 @@ function renderDay(reward=0){
   <div class="stamps">${[1,2,3,4,5,6,7].map((n,i)=>`<span class="${i<=pos?'got':''}"><i>${i<=pos?'🐾':i===6?'🎁':'·'}</i>${n}일</span>`).join('')}</div>
   <h3>🎯 오늘의 미션 ${d.done.length}/3 · 모두 하면 🪙+20</h3>
   ${d.ids.map(id=>{const m=MISSIONS.find(x=>x.id===id),p=Math.min(m.goal,d.p[id]||0),ok=d.done.includes(id);return `<div class="mis ${ok?'done':''}"><i>${m.e}</i><div>${m.n}<u><s style="width:${(ok?1:p/m.goal)*100}%"></s></u></div><em>${ok?'✅':p+'/'+m.goal}<br>🪙${m.r}</em></div>`}).join('')}
-  <h3>🏅 내 배지 ${st.badges.length}/${BADGES.length}</h3>
+  <h3>🏅 내 배지 ${st.badges.length}/${BADGES.length}<small style="font-size:2.3cqw;opacity:.5;margin-left:2cqw;font-weight:400">${lookName()} · 버전 ${BUILD}</small></h3>
   <div class="badges">${BADGES.map(b=>`<span class="${st.badges.includes(b.id)?'':'lock'}"><i>${b.e}</i>${b.n}</span>`).join('')}</div>
-  <div class="row dayrow"><button class="pb" data-p="comfort">${soft()?'👁️ 편안':'🌈 선명'}</button><button class="pb" data-p="openlevel">📘 단계 ${uShort(st.level||0)}</button><button class="pb go" data-p="close">좋아요!</button></div>`);
+  <div class="row dayrow"><button class="pb" data-p="comfort">${lookName()}</button><button class="pb" data-p="openlevel">📘 단계 ${uShort(st.level||0)}</button><button class="pb go" data-p="close">좋아요!</button></div>`);
 }
 $('daybtn').addEventListener('click',()=>{unlock();if(mg||evo||window.lessonOpen)return;const r=attend();sfx.pop();renderDay(r)});
 
@@ -2636,7 +2670,7 @@ popEl.addEventListener('click',e=>{
   else if(a==='grade'){sfx.pop();openLevel(+v)}
   else if(a==='level')pickLevel(+v);
   else if(a==='openlevel'){sfx.pop();openLevel()}
-  else if(a==='comfort'){st.comfort=soft()?0:1;applyComfort();save();sfx.pop();renderDay()}
+  else if(a==='comfort'){st.comfort=st.comfort===2?1:st.comfort===0?2:0;applyComfort();save();sfx.pop();renderDay()}
   else if(a==='goeng'){closePop();openEng()}
   else if(a==='resume'){closePop();openEng();if(window.lessonOpen){window.introLater=true;resumeStudy()}}
   else if(a==='later'){closePop();sfx.pop();setTimeout(afterIntro,400)}
@@ -2652,10 +2686,29 @@ popEl.addEventListener('keydown',e=>{e.stopPropagation();if(e.key==='Enter'&&!e.
 function dayDot(){const d=today();$('daybtn').classList.toggle('dot',st.att.last!==d.k||d.done.length<3)}
 setInterval(()=>{dayDot();checkBadges();rankHud()},1500);dayDot();rankHud();
 // 처음에는 단계부터 고르고, 그 뒤에 출석 선물
-setTimeout(()=>{
-  if(window.popOpen||window.lessonOpen||mg||evo||dexOpen)return;
+let introTries=0,awayAt=0;
+function intro(){
+  if(window.lessonOpen)return;
+  if(window.popOpen||mg||evo||dexOpen){if(++introTries<40)setTimeout(intro,1000);return} // 다른 창이 닫힐 때까지 기다림
   if(st.level===undefined)openLevel();else if(resumeInfo())openResume();else afterIntro();
-},1400);
+}
+setTimeout(intro,1400);
+// 휴대폰은 앱을 닫아도 화면이 그대로 살아 있는 경우가 많아서, 2분 넘게 떠났다 돌아오면 다시 보여 줌
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden)awayAt=Date.now();
+  else if(awayAt&&Date.now()-awayAt>120000){awayAt=0;introTries=0;setTimeout(intro,800)}
+});
+// 새 버전이 올라왔는데 예전 화면이 남아 있으면 한 번 새로 불러옴
+(function(){
+  if(location.protocol==='file:'||!window.fetch)return;
+  fetch('version.json?_='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{
+    if(!j||!j.v||j.v===BUILD)return;
+    let done='';try{done=sessionStorage.getItem('mungi_reload')||''}catch(e){}
+    if(done===j.v)return;
+    try{sessionStorage.setItem('mungi_reload',j.v)}catch(e){}
+    save();location.replace(location.pathname+'?v='+encodeURIComponent(j.v));
+  }).catch(()=>{});
+})();
 </script>
 <script>
 "use strict";
@@ -2718,7 +2771,7 @@ document.addEventListener('fullscreenchange',updateFsBtn);addEventListener('resi
 <script>
 "use strict";
 /* ----- 편안한 색 적용 · 20분마다 눈 쉬는 시간 ----- */
-function applyComfort(){document.body.classList.toggle('soft',soft())}
+function applyComfort(){document.body.classList.toggle('soft',soft());document.body.classList.toggle('calm',calmLook())}
 applyComfort();
 const REST_EVERY=20*60,REST_SEC=20;
 let played=0,restLeft=0,hiddenAt=0;
