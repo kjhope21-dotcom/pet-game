@@ -159,7 +159,13 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .qbub small{display:block;font-size:3.2cqw;opacity:.7}
 .qbub button{border:0;border-radius:50%;width:11cqw;height:11cqw;font-size:5cqw;background:#e9e3ff;cursor:pointer}
 .mean{margin:3cqw 0 2cqw;font-size:4.2cqw;color:#ffe58a}
-#engbody .mean{width:fit-content;max-width:100%;margin-left:auto;margin-right:auto;padding:1.8cqw 4cqw;border-radius:3.5cqw;font-size:4.8cqw;font-weight:800;line-height:1.35;word-break:keep-all;color:#2a1e63;background:#ffdf6b}
+#engbody .mean{width:fit-content;max-width:100%;margin-left:auto;margin-right:auto;padding:1.8cqw 4cqw;border-radius:3.5cqw;font-size:4.8cqw;line-height:1.55;word-break:keep-all;color:#2a1e63;background:#ffdf6b}
+/* Jua는 원래 두꺼운 글꼴이라 덧굵기를 빼고 간격을 넓혀야 덜 빽빽해 보입니다 */
+#engbody .mean,#engbody .qbub,#engbody .chip{font-weight:400;letter-spacing:.03em;word-spacing:.12em}
+#engbody .qbub{padding:2.2cqw 3cqw}
+#engbody .qbub b{font-size:5cqw;font-weight:400;line-height:1.35;margin-bottom:.6cqw}
+#engbody .qbub small{font-size:3.6cqw;line-height:1.4;opacity:.8;word-break:keep-all}
+#engbody .mean{margin-top:2cqw;margin-bottom:1.6cqw;padding:1.4cqw 3cqw;font-size:4.5cqw;line-height:1.45;text-wrap:balance}
 .answer{min-height:25cqw;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:2cqw;padding:2cqw;border-radius:4cqw;border:.6cqw dashed rgba(255,255,255,.4);background:rgba(0,0,0,.18)}
 .answer.good{border:.6cqw solid #5dffb0;background:rgba(60,255,160,.18);animation:good .5s}
 .answer.bad{border-color:#ff7a8a;animation:cshake .5s}
@@ -531,7 +537,7 @@ const W=540,H=960,S=Math.min(3,Math.max(2,Math.ceil(Math.max(Math.min(screen.wid
 const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
 cv.width=W*S;cv.height=H*S;
 ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-const BUILD='2026-12-06k'; // 새 버전을 올릴 때 version.json과 함께 바꿈
+const BUILD='2026-12-06l'; // 새 버전을 올릴 때 version.json과 함께 바꿈
 const FONT='"Jua","Malgun Gothic","Apple SD Gothic Neo",sans-serif';
 const EMOJI='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
 const rnd=(a,b)=>a+Math.random()*(b-a);
