@@ -231,6 +231,7 @@ body.shopping #engbtn,body.shopping #daybtn,body.shopping #ep,body.shopping #ran
 .tother{font-size:3.4cqw;opacity:.8;margin-top:2cqw}
 .tmic.live{animation:engp .9s ease-in-out infinite}
 .tchoices~.ctrl{margin-top:3cqw}
+.tme~.ctrl,.tthink~.ctrl{margin-top:3cqw}
 .tchoices~.emsg{margin-top:3cqw}
 .sitem.try{border-color:#ffe27a;background:rgba(255,226,122,.25);opacity:1}
 .tryhint{margin:0 0 2cqw;font-size:3cqw;opacity:.85}
@@ -570,7 +571,7 @@ cv.width=W*S;cv.height=H*S;
 // 영어 화면의 작은 펫과 도감 미리보기도 기기 해상도(S)에 맞춰 선명하게
 for(const [id,h] of [['lpet',180],['dexprev',260]]){const e=document.getElementById(id);e.width=W*S;e.height=h*S}
 ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-const BUILD='2026-12-23c'; // 새 버전을 올릴 때 version.json과 함께 바꿈
+const BUILD='2026-12-23d'; // 새 버전을 올릴 때 version.json과 함께 바꿈
 const FONT='"Jua","Malgun Gothic","Apple SD Gothic Neo",sans-serif';
 const EMOJI='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -2308,12 +2309,18 @@ function renderTalk(){
   body.innerHTML=`<div class="dots">${list.map((x,i)=>`<u class="${i<talk.i||(i===talk.i&&r)?'ok':i===talk.i?'on':''}"></u>`).join('')}</div>
    <div class="qbub"><span style="font-size:8cqw">🐾</span><div><b>${r?r[3]:s.q}</b><small>${r?r[4]:s.ko}</small></div><button data-act="tsay">🔊</button></div>`
    +(r?`<div class="tme"><span>${esc(talk.said)}</span></div><div class="ctrl"><button class="eb go" data-act="tnext">${last?'처음부터 다시 🔁':'다음 이야기 ▶'}</button></div>`
-      :talk.pick>=0?`<div class="tme"><span>${s.a[talk.pick][0]}<small>${s.a[talk.pick][1]}</small></span></div><div class="emsg">따라 말해 보세요. 기다릴게요 😊</div>
+      :talk.pick>=0?`<div class="tme"><span>${s.a[talk.pick][0]}<small>${s.a[talk.pick][1]}</small></span></div><div class="emsg">${talk.msg||'따라 말해 보세요. 기다릴게요 😊'}</div>`+micRow()+`
        <div class="ctrl"><button class="eb" data-act="tmodel">🔊 다시 듣기</button><button class="eb go" data-act="tdone">다 말했어요 ▶</button></div><div class="ctrl"><button class="eb tother" data-act="tother">다른 답 고르기</button></div>`
       :(talk.show?`<div class="tchoices">${s.a.map((a,i)=>`<button data-act="tpick" data-v="${i}"><span>${a[0]}<small>${a[1]}</small></span>🔊</button>`).join('')}</div>`
           :`<div class="tthink">먼저 영어로 대답해 보세요 💭</div><div class="ctrl"><button class="eb" data-act="tshow">💡 답 보기</button></div>`)
-       +(st.mic&&SR?`<div class="ctrl"><button class="eb tmic${talkRec?' live':''}" data-act="tmic">${talkRec?'👂 듣고 있어요…':'🎤 말로 대답하기'}</button></div>`:'')
+       +micRow()
        +`<div class="emsg">${talk.msg||(talk.show?'따라 말할 답을 눌러 보세요':'')}</div>`);
+}
+function micRow(){
+  if(!SR)return '<p class="rnote">이 브라우저는 말 알아듣기가 안 돼요. 소리 내어 말해 보세요.</p>';
+  if(st.mic)return `<div class="ctrl"><button class="eb go tmic${talkRec?' live':''}" data-act="tmic">${talkRec?'👂 듣고 있어요…':'🎤 누르고 말하기'}</button></div>`;
+  return `<div class="ctrl"><button class="eb tmic" data-act="tmicon">🎤 ${talk.arm?'한 번 더 누르면 마이크가 켜져요':'누르고 말하기'}</button></div>`
+    +(talk.arm?'<p class="rnote">어른이 정해 주세요. 켜면 말한 목소리가 브라우저 회사(삼성·구글 등)의 서버로 보내질 수 있어요.</p>':'');
 }
 function talkAnswer(i,said){
   stopListen();const a=TALKS[talk.u][talk.i].a[i];
@@ -2628,7 +2635,8 @@ $('eng').addEventListener('click',e=>{
   else if(a==='tdone')talkAnswer(talk.pick);
   else if(a==='tother'){talk.pick=-1;window.speechSynthesis&&speechSynthesis.cancel();sfx.pop();renderTalk()}
   else if(a==='tmic')talkListen();
-  else if(a==='tnext'){talk.i=(talk.i+1)%TALKS[talk.u].length;talk.done=-1;talk.pick=-1;talk.show=false;talk.msg='';sfx.pop();setView('talk');autoSpeak(TALKS[talk.u][talk.i].q)}
+  else if(a==='tmicon'){sfx.pop();if(!talk.arm){talk.arm=true;renderTalk()}else{talk.arm=false;st.mic=true;save();talkListen()}}
+  else if(a==='tnext'){talk.i=(talk.i+1)%TALKS[talk.u].length;talk.done=-1;talk.pick=-1;talk.show=false;talk.arm=false;talk.msg='';sfx.pop();setView('talk');autoSpeak(TALKS[talk.u][talk.i].q)}
   else if(a==='rank'){closeEng();openRank()}
   else if(a==='report')setView('report');
   else if(a==='voices'){sfx.pop();setView('voice')}
