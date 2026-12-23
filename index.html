@@ -217,6 +217,14 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .sitem em{display:block;font-style:normal;font-size:2.8cqw;color:#ffe58a}
 .sitem.on{border-color:#5dffb0;background:rgba(60,255,160,.22)}
 .sitem.poor{opacity:.55}
+/* 상점을 둘러보는 동안에는 펫이 잘 보이게 위쪽 버튼을 잠시 숨깁니다 */
+body.shopping #engbtn,body.shopping #daybtn,body.shopping #ep,body.shopping #rankbtn,body.shopping #stats{visibility:hidden}
+.sitem.try{border-color:#ffe27a;background:rgba(255,226,122,.25);opacity:1}
+.tryhint{margin:0 0 2cqw;font-size:3cqw;opacity:.85}
+.trybar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:1.6cqw;margin-bottom:2cqw;padding:1.8cqw 2cqw;border-radius:3.5cqw;background:#ffe27a;color:#2a1e63}
+.trybar span{flex:1;text-align:left;font-size:3.5cqw;line-height:1.3}
+.trybar small{display:block;font-size:2.7cqw;opacity:.75}
+.trybar .pb{flex:0 0 auto;font-size:3.3cqw;padding:2cqw 2.4cqw;white-space:nowrap}
 .stamps{display:grid;grid-template-columns:repeat(7,1fr);gap:1.2cqw}
 .stamps span{border-radius:3cqw;background:rgba(255,255,255,.1);padding:1.4cqw 0;font-size:2.6cqw}
 .stamps span i{display:block;font-style:normal;font-size:5.6cqw;line-height:1.25}
@@ -549,7 +557,7 @@ cv.width=W*S;cv.height=H*S;
 // 영어 화면의 작은 펫과 도감 미리보기도 기기 해상도(S)에 맞춰 선명하게
 for(const [id,h] of [['lpet',180],['dexprev',260]]){const e=document.getElementById(id);e.width=W*S;e.height=h*S}
 ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-const BUILD='2026-12-22a'; // 새 버전을 올릴 때 version.json과 함께 바꿈
+const BUILD='2026-12-23a'; // 새 버전을 올릴 때 version.json과 함께 바꿈
 const FONT='"Jua","Malgun Gothic","Apple SD Gothic Neo",sans-serif';
 const EMOJI='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -637,6 +645,8 @@ const epPrice=cost=>cost?Math.max(2,Math.ceil(cost/5)):0; // 상점 물건의 �
 st.epStat=st.epStat||{got:0,used:0,days:{}};
 if(st.sp===undefined)st.sp=st.stage>0?rollSpecies():0;
 st.bg=st.bg||'meadow';st.likes=st.likes||{};st.dex=st.dex||[];if(st.stage>0&&!st.dex.includes(st.sp))st.dex.push(st.sp);
+// 펫마다 레벨·성장 단계를 따로 저장. 예전부터 갖고 있던 펫은 지금 단계를 그대로 물려줍니다.
+if(!st.pets){st.pets={};if(st.stage>0)st.dex.forEach(i=>{if(i!==st.sp)st.pets[i]={lv:st.lv,xp:st.xp,stage:st.stage}})}
 function save(){try{st.last=Date.now();localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
 addEventListener('beforeunload',save);
 setInterval(save,5000);
@@ -734,7 +744,9 @@ $('newegg').onclick=()=>{
   if(!eggArm){eggArm=1;$('newegg').textContent='⚠️ 지금 펫과 이별해요. 한번 더!';sfx.deny();return}
   openDex(false);resetEgg();
 };
+function savePet(){if(st.stage>0){st.pets=st.pets||{};st.pets[st.sp]={lv:st.lv,xp:st.xp,stage:st.stage}}}
 function resetEgg(){
+  savePet();
   Object.assign(st,{stage:0,taps:0,xp:0,lv:1,hunger:80,fun:80,energy:80,clean:80,acc:0,sleeping:false,name:pick(NAMES),hue:Math.floor(rnd(0,360))});
   foods=[];mg=null;evo=null;
   Object.assign(pet,{x:W/2,y:-250,vx:0,vy:0,air:true,rot:0,vrot:0,held:false,spin:null,say:null,flash:0,hops:0,dance:0,eat:0,wash:0});
@@ -1180,7 +1192,7 @@ function tick(dt){
 /* =====================  그리기: 배경  ===================== */
 function drawBackground(){
   const calm=soft()?.4:1,at=time*calm; // 배경 움직임은 편안 모드에서 천천히
-  const T=THEMES.find(t=>t.id===st.bg)||THEMES[0],PAL=T.pal;
+  const T=THEMES.find(t=>t.id===(tryOn&&tryOn.tab==='bg'?tryOn.val:st.bg))||THEMES[0],PAL=T.pal;
   const[c1,c2]=(()=>{let x=day*2,A,B;if(x<1){A=PAL.night;B=PAL.dusk}else{A=PAL.dusk;B=PAL.day;x-=1}return[mix(A[0],B[0],x),mix(A[1],B[1],x)]})();
   const g=ctx.createLinearGradient(0,0,0,GROUND);g.addColorStop(0,rgb(tone(c1)));g.addColorStop(1,rgb(tone(c2)));
   ctx.fillStyle=g;ctx.fillRect(-40,-40,W+80,H+80);
@@ -1389,13 +1401,15 @@ function drawStory({spc,stg,col,wcol,hu,fl,sleeping,mood,t,br}){
     for(const s of[-1,1]){ctx.beginPath();ctx.moveTo(0,-17);ctx.quadraticCurveTo(s*22,-33,s*25,-12);ctx.quadraticCurveTo(s*9,-6,0,-17);paint(`hsl(125,55%,${L(62)}%)`)}ctx.restore()}
   if(stg===3){for(let i=0;i<3;i++){const an=t*1.6+i*2.094;ctx.save();ctx.translate(Math.cos(an)*125,-95+Math.sin(an)*40);ctx.fillStyle=`hsl(${(hu+40+i*40)%360},100%,76%)`;ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=14;ctx.rotate(t*2);starPath(9);ctx.fill();ctx.restore()}}
 }
+let tryOn=null; // 상점에서 둘러보는 중인 것: {tab,val,hue}
 function drawPet(){
   if(st.stage===0){drawShadow();drawEgg();
     if(st.taps===0){ctx.save();ctx.font=`56px ${EMOJI}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.translate(pet.x+70,GROUND-30+Math.abs(Math.sin(time*4))*-28);ctx.rotate(-.3);ctx.fillText('👆',0,0);ctx.restore()}
     return}
-  const c=pet,stg=st.stage,R=sizeOf(),t=time,hu=st.hue,fl=c.flash;
+  const tp=tryOn&&tryOn.tab==='sp'?tryOn:null; // 새 친구 미리보기는 아기 모습
+  const c=pet,stg=tp?1:st.stage,R=tp?.85:sizeOf(),t=time,hu=tp?tp.hue:st.hue,fl=c.flash;
   drawShadow();
-  const spc=SPECIES[st.sp]||SPECIES[0];
+  const spc=SPECIES[tp?tp.val:st.sp]||SPECIES[0];
   const col=(s,l)=>{const L=clamp(l+spc.lit,0,97);return `hsl(${hu},${s*spc.sat*(1-fl*.7)*(soft()?(calmLook()?.64:.74):1)}%,${L+(100-L)*fl}%)`};
   const wcol=l=>`hsl(${hu},${16*(1-fl)}%,${l+(100-l)*fl}%)`;
   const sleeping=st.sleeping,mood=c.mood;
@@ -1424,7 +1438,7 @@ function drawPet(){
   }
   drawStory({spc,stg,col,wcol,hu,fl,sleeping,mood,t,br});
   // 악세서리
-  const a=ACCS[st.acc];
+  const a=ACCS[tryOn&&tryOn.tab==='acc'?tryOn.val:st.acc];
   if(a){ctx.save();ctx.translate(a.x||0,a.y-16+Math.sin(t*3)*1.5);ctx.rotate(a.r||0);ctx.font=`${a.s}px ${EMOJI}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(a.e,0,0);ctx.restore()}
   ctx.restore();
   // 말풍선
@@ -2558,65 +2572,85 @@ $('eng').addEventListener('click',e=>{
 const popEl=$('pop');
 let popKind='',shopTab='sp';
 function openPop(kind,html){
+  if(kind!=='shop')tryOn=null;
   popKind=kind;closeTray();popEl.innerHTML=`<div class="pbox">${html}</div>`;
   popEl.classList.add('open');popEl.classList.toggle('sheet',kind==='shop');
-  window.popOpen=true;window.shopOpen=kind==='shop';
+  window.popOpen=true;window.shopOpen=kind==='shop';document.body.classList.toggle('shopping',kind==='shop');
 }
-function closePop(){popKind='';popEl.classList.remove('open','sheet');popEl.innerHTML='';window.popOpen=false;window.shopOpen=false;save()}
+function closePop(){tryOn=null;popKind='';popEl.classList.remove('open','sheet');popEl.innerHTML='';window.popOpen=false;window.shopOpen=false;document.body.classList.remove('shopping');save()}
 function shortCoins(){const c=$('coins');c.classList.remove('shake');void c.offsetWidth;c.classList.add('shake');toast('코인이 부족해요 🪙');sfx.deny()}
 
 /* ----- 상점 ----- */
 st.owned=st.owned||{acc:[0],bg:['meadow']};
 if(!st.owned.acc.includes(st.acc))st.owned.acc.push(st.acc);
+function tryBar(){
+  if(!tryOn)return '<p class="tryhint">👀 눌러서 먼저 구경해요. "사기"를 눌러야 결제돼요</p>';
+  if(tryOn.tab==='sp'){const x=SPECIES[tryOn.val],[price,req]=CHARS[x.id],locked=st.rank<req;
+    return `<div class="trybar"><span>👀 ${x.e} ${x.n} 미리 보기<small>아기(Lv.1)부터 키워요</small></span><button class="pb dim" data-p="tryno">안 살래</button><button class="pb go" data-p="tryok">${locked?`🔒 ${RANKS[req].n}`:'데려오기 📘'+price}</button></div>`}
+  const acc=tryOn.tab==='acc',x=acc?ACCS[tryOn.val]:THEMES.find(t=>t.id===tryOn.val);
+  return `<div class="trybar"><span>👀 ${x.e} ${x.n}<small>${acc?'입혀 보는 중':'바꿔 보는 중'}</small></span><button class="pb dim" data-p="tryno">안 살래</button><button class="pb go" data-p="tryok">사기 📘${epPrice(x.cost)} 🪙${x.cost}</button></div>`;
+}
 function renderShop(){
   const keep=popEl.querySelector('.pbox'),y=keep&&popKind==='shop'?keep.scrollTop:0;
   let cards;
   if(shopTab==='sp'){
     cards=SPECIES.map((x,i)=>{const[price,req]=CHARS[x.id],has=st.dex.includes(i),on=st.sp===i,locked=!has&&st.rank<req;
-      return `<button class="sitem ${on?'on':''} ${locked||(!has&&st.ep<price)?'poor':''}" data-p="buy" data-v="${i}"><i>${x.e}</i><b>${x.n}</b><em>${on?'함께하는 중':has?'바꾸기':locked?`🔒 ${RANKS[req].e}${RANKS[req].n}`:'📘'+price}</em></button>`}).join('');
+      return `<button class="sitem ${on?'on':''} ${tryOn&&tryOn.val===i?'try':''} ${locked||(!has&&st.ep<price)?'poor':''}" data-p="buy" data-v="${i}"><i>${x.e}</i><b>${x.n}</b><em>${on?'함께하는 중':has?'바꾸기':locked?`🔒 ${RANKS[req].e}${RANKS[req].n}`:'📘'+price}</em></button>`}).join('');
   }else{
     const acc=shopTab==='acc',own=st.owned[shopTab];
     const items=acc?ACCS.map((a,i)=>({v:i,e:a?a.e:'🚫',n:a?a.n:'벗기',cost:a?a.cost:0,on:st.acc===i}))
                    :THEMES.map(t=>({v:t.id,e:t.e,n:t.n,cost:t.cost,on:st.bg===t.id}));
-    cards=items.map(it=>{const has=own.includes(it.v)||!it.cost;return `<button class="sitem ${it.on?'on':''} ${!has&&(st.coins<it.cost||st.ep<epPrice(it.cost))?'poor':''}" data-p="buy" data-v="${it.v}"><i>${it.e}</i><b>${it.n}</b><em>${it.on?'사용 중':has?'바꾸기':`📘${epPrice(it.cost)} 🪙${it.cost}`}</em></button>`}).join('');
+    cards=items.map(it=>{const has=own.includes(it.v)||!it.cost;return `<button class="sitem ${it.on?'on':''} ${tryOn&&tryOn.val===it.v?'try':''} ${!has&&(st.coins<it.cost||st.ep<epPrice(it.cost))?'poor':''}" data-p="buy" data-v="${it.v}"><i>${it.e}</i><b>${it.n}</b><em>${it.on?'사용 중':has?'바꾸기':`📘${epPrice(it.cost)} 🪙${it.cost}`}</em></button>`}).join('');
   }
   openPop('shop',`<h2>🛍️ 상점 · 📘 ${st.ep} · 🪙 ${st.coins}</h2>
   <div class="tabs shoptabs">${[['sp','🐾 캐릭터'],['acc','👑 꾸미기'],['bg','🏞️ 배경']].map(([k,n])=>`<button class="pb ${shopTab===k?'':'dim'}" data-p="tab" data-v="${k}">${n}</button>`).join('')}<button class="pb go" data-p="close">닫기</button></div>
-  <div class="sgrid">${cards}</div>`);
+  ${tryBar()}<div class="sgrid">${cards}</div>`);
   popEl.querySelector('.pbox').scrollTop=y;
 }
 function cheer(text){
   pet.vy=-480;pet.air=true;pet.sx=.85;pet.sy=1.25;pet.happy=1.6;sfx.pop();
   burstEmoji(pet.x,pet.y-130,['✨','⭐','💫'],10,300);ring(pet.x,pet.y-90,'#fff',20,360,.6);say(text,2.4);
 }
-// 캐릭터 바꾸기: 레벨과 성장 단계는 그대로
-function useChar(i){
-  st.hues=st.hues||{};st.hues[st.sp]=st.hue;
-  const x=SPECIES[i];st.sp=i;st.hue=st.hues[i]??Math.round(rnd(x.hue[0],x.hue[1]));
-  pet.flash=1;cheer(`안녕! 나는 ${x.n} ${nameYa(st.name)}!`);save();renderShop();
+// 캐릭터 바꾸기: 펫마다 키우던 레벨과 성장 단계로 돌아옵니다. 새로 데려온 펫은 아기(Lv.1)부터
+function useChar(i,fresh,hue){
+  st.hues=st.hues||{};st.hues[st.sp]=st.hue;savePet();
+  const x=SPECIES[i],r=fresh?{lv:1,xp:0,stage:1}:st.pets[i];
+  if(r){st.lv=r.lv;st.xp=r.xp;st.stage=r.stage}
+  st.sp=i;st.hue=hue??st.hues[i]??Math.round(rnd(x.hue[0],x.hue[1]));
+  pet.flash=1;cheer(`안녕! 나는 ${x.n} ${nameYa(st.name)}!`);updateHud();save();renderShop();
 }
-function askChar(i){
-  const x=SPECIES[i],[price,req]=CHARS[x.id];
+function getChar(i,hue){
+  const [price,req]=CHARS[SPECIES[i].id];
+  if(st.dex.includes(i))return;
   if(st.rank<req){toast(`🔒 ${RANKS[req].n} 등급이 되면 열려요`);sfx.deny();return}
   if(needEp(price))return;
-  openPop('char',`<h2>${x.e} ${x.n}을(를) 데려올까요?</h2><p class="eprule">📘 <b>${price}</b> 포인트를 써요 (지금 ${st.ep})<br>레벨과 성장 단계는 그대로예요.</p>
-  <div class="row"><button class="pb dim" data-p="backshop">아니요</button><button class="pb go" data-p="getchar" data-v="${i}">데려오기</button></div>`);
+  tryOn=null;epUse(price);st.dex.push(i);st.bought=(st.bought||0)+1;sfx.coin();confetti(pet.x,pet.y-120,50);useChar(i,true,hue);
 }
-function getChar(i){
-  const price=CHARS[SPECIES[i].id][0];
-  if(st.dex.includes(i)||st.ep<price)return;
-  epUse(price);st.dex.push(i);st.bought=(st.bought||0)+1;sfx.coin();confetti(pet.x,pet.y-120,50);useChar(i);
-}
+// 누르면: 가진 것은 바로 바꾸고, 없는 것은 미리 보여 주기만 합니다
 function buy(v){
-  if(shopTab==='sp'){const i=+v;if(i===st.sp)return;st.dex.includes(i)?useChar(i):askChar(i);return}
-  const acc=shopTab==='acc',val=acc?+v:v,item=acc?ACCS[val]:THEMES.find(t=>t.id===val),cost=item?item.cost:0,own=st.owned[shopTab];
-  if(!own.includes(val)){
-    if(needEp(epPrice(cost)))return;
-    if(st.coins<cost){shortCoins();return}
-    st.coins-=cost;epUse(epPrice(cost));own.push(val);if(cost){st.bought=(st.bought||0)+1;sfx.coin()}
+  const tab=shopTab,val=tab==='bg'?v:+v;
+  if(tab==='sp'){
+    if(val!==st.sp&&!st.dex.includes(val)){const x=SPECIES[val];tryOn={tab,val,hue:Math.round(rnd(x.hue[0],x.hue[1]))};sfx.pop();renderShop();return}
+    tryOn=null;if(val===st.sp)renderShop();else useChar(val);return;
   }
-  if(acc)st.acc=val;else st.bg=val;
-  cheer(acc?(val?'어울려요? 😆':'원래대로~'):`우와, ${item.n}! 🤩`);save();renderShop();
+  const item=tab==='acc'?ACCS[val]:THEMES.find(t=>t.id===val),cost=item?item.cost:0;
+  if(!st.owned[tab].includes(val)&&cost){tryOn={tab,val};sfx.pop();renderShop();return}
+  tryOn=null;wear(tab,val);
+}
+function wear(tab,val){
+  const own=st.owned[tab];if(!own.includes(val))own.push(val);
+  if(tab==='acc')st.acc=val;else st.bg=val;
+  cheer(tab==='acc'?(val?'어울려요? 😆':'원래대로~'):`우와, ${THEMES.find(t=>t.id===val).n}! 🤩`);save();renderShop();
+}
+function tryBuy(){
+  if(!tryOn)return;
+  const {tab,val,hue}=tryOn;
+  if(tab==='sp'){getChar(val,hue);return}
+  const cost=(tab==='acc'?ACCS[val]:THEMES.find(t=>t.id===val)).cost;
+  if(st.owned[tab].includes(val)){tryOn=null;wear(tab,val);return}
+  if(needEp(epPrice(cost)))return;
+  if(st.coins<cost){shortCoins();return}
+  st.coins-=cost;epUse(epPrice(cost));st.bought=(st.bought||0)+1;sfx.coin();tryOn=null;wear(tab,val);
 }
 function openShop(){unlock();if(!canAct())return;if(st.sleeping)wake(true);sfx.pop();renderShop()}
 
@@ -2908,7 +2942,7 @@ popEl.addEventListener('click',e=>{
   if(!b)return;
   const a=b.dataset.p,v=b.dataset.v;unlock();
   if(a==='close'){closePop();sfx.pop()}
-  else if(a==='tab'){shopTab=v;sfx.pop();renderShop()}
+  else if(a==='tab'){shopTab=v;tryOn=null;sfx.pop();renderShop()}
   else if(a==='buy')buy(v);
   else if(a==='rname'){$('nameinput').value=pick(NAMES.concat(['초코','망고','두부','솜이','호두','라온']));sfx.pop()}
   else if(a==='sname')setName();
@@ -2922,8 +2956,8 @@ popEl.addEventListener('click',e=>{
   else if(a==='later'){closePop();sfx.pop();setTimeout(afterIntro,400)}
   else if(a==='bye'){closePop();startBye()}
   else if(a==='exam'){closePop();startExam()}
-  else if(a==='getchar')getChar(+v)
-  else if(a==='backshop'){sfx.pop();renderShop()}
+  else if(a==='tryok')tryBuy();
+  else if(a==='tryno'){tryOn=null;sfx.pop();renderShop()}
   else if(a==='epok'){closePop();sfx.pop();setTimeout(afterIntro,400)}
   else if(a==='listen'){closePop();startWord(true)}
   else if(a==='word'){closePop();startWord()}
