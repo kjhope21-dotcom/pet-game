@@ -219,6 +219,16 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 .sitem.poor{opacity:.55}
 /* 상점을 둘러보는 동안에는 펫이 잘 보이게 위쪽 버튼을 잠시 숨깁니다 */
 body.shopping #engbtn,body.shopping #daybtn,body.shopping #ep,body.shopping #rankbtn,body.shopping #stats{visibility:hidden}
+.talkbtn{display:block;width:100%;margin-bottom:2.4cqw;font-size:4.6cqw;background:linear-gradient(180deg,#f08a6a,#d9604a);box-shadow:0 .8cqw 0 #9c3d2e}
+.tchoices{display:grid;gap:1.8cqw;margin-top:2cqw}
+.tchoices button{display:flex;align-items:center;gap:2cqw;border:0;border-radius:3.4cqw;padding:1.8cqw 3.5cqw;font:inherit;font-weight:400;font-size:4.6cqw;text-align:left;background:#f6f0e2;color:#34354f;cursor:pointer}
+.tchoices button span{flex:1}
+.tchoices small{display:block;font-size:3.2cqw;opacity:.7}
+.tme{margin:3cqw 0;text-align:right}
+.tme span{display:inline-block;background:#ffdf6b;color:#2a1e63;border-radius:4cqw 4cqw 1cqw 4cqw;padding:2.2cqw 4cqw;font-size:4.6cqw}
+.tmic.live{animation:engp .9s ease-in-out infinite}
+.tchoices~.ctrl{margin-top:3cqw}
+.tchoices~.emsg{margin-top:3cqw}
 .sitem.try{border-color:#ffe27a;background:rgba(255,226,122,.25);opacity:1}
 .tryhint{margin:0 0 2cqw;font-size:3cqw;opacity:.85}
 .trybar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:1.6cqw;margin-bottom:2cqw;padding:1.8cqw 2cqw;border-radius:3.5cqw;background:#ffe27a;color:#2a1e63}
@@ -557,7 +567,7 @@ cv.width=W*S;cv.height=H*S;
 // 영어 화면의 작은 펫과 도감 미리보기도 기기 해상도(S)에 맞춰 선명하게
 for(const [id,h] of [['lpet',180],['dexprev',260]]){const e=document.getElementById(id);e.width=W*S;e.height=h*S}
 ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
-const BUILD='2026-12-23a'; // 새 버전을 올릴 때 version.json과 함께 바꿈
+const BUILD='2026-12-23b'; // 새 버전을 올릴 때 version.json과 함께 바꿈
 const FONT='"Jua","Malgun Gothic","Apple SD Gothic Neo",sans-serif';
 const EMOJI='"Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
 const rnd=(a,b)=>a+Math.random()*(b-a);
@@ -2260,6 +2270,77 @@ function drawLessonPet(){
   Object.assign(pet,pv);engJoy=Math.max(0,engJoy-.016);
 }
 
+/* ----- 펫이랑 이야기: 정해진 흐름의 대화 (지금은 1-1 단원만) ----- */
+// 단원 번호 → 대화. 답: [영어, 뜻, 꼭 들어야 하는 낱말, 펫의 대답, 대답 뜻]
+const TALKS={0:[
+ {q:'Hello! What do you like?',ko:'안녕! 너는 무엇을 좋아해?',a:[
+   ['I like my school.','나는 우리 학교를 좋아해.',['school'],'You like your school! Me too.','학교를 좋아하는구나! 나도.'],
+   ['I like apples.','나는 사과를 좋아해.',['apple','apples'],'Apples are yummy!','사과는 맛있어!'],
+   ['I like my dog.','나는 내 개를 좋아해.',['dog'],'A dog! That is very nice.','개! 정말 좋다.']]},
+ {q:'Where can we play?',ko:'우리 어디에서 놀 수 있을까?',a:[
+   ['We can play at school.','학교에서 놀 수 있어.',['school'],"Great! Let's play at school.",'좋아! 학교에서 놀자.'],
+   ['We can play at home.','집에서 놀 수 있어.',['home','house'],"Great! Let's play at home.",'좋아! 집에서 놀자.']]},
+ {q:'Can you jump?',ko:'너 점프할 수 있어?',a:[
+   ['Yes, I can jump.','응, 점프할 수 있어.',['yes','yeah','can'],'Wow! You can jump!','우와! 점프할 수 있구나!'],
+   ['No, I can not.','아니, 못 해.',['no','not',"can't",'cannot'],"That's okay. We can walk.",'괜찮아. 우리는 걸을 수 있어.']]},
+ {q:'Do you like pets?',ko:'너는 반려동물을 좋아해?',a:[
+   ['Yes, I like pets.','응, 좋아해.',['yes','yeah'],'Yay! I am your pet!','야호! 내가 네 반려동물이야!'],
+   ['No, I do not.','아니, 안 좋아해.',['no','not',"don't"],'Oh! But I like you.','앗! 그래도 나는 네가 좋아.']]},
+ {q:'What can you see?',ko:'무엇이 보여?',a:[
+   ['I can see a book.','책이 보여.',['book'],'A book! Let us read it.','책이다! 같이 읽자.'],
+   ['I can see a cat.','고양이가 보여.',['cat'],'A cat! Meow!','고양이다! 야옹!'],
+   ['I can see a tree.','나무가 보여.',['tree'],'A big green tree!','커다란 초록 나무!']]},
+ {q:'Do you have fun?',ko:'재미있어?',a:[
+   ['Yes, we have fun.','응, 우리는 재미있어.',['yes','yeah','fun'],'Me too! See you next time!','나도! 다음에 또 보자!'],
+   ['Not yet.','아직은 아니야.',['no','not','yet'],"Let's play more next time!",'다음에 더 놀자!']]},
+]};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let talk={u:0,i:0,done:-1,said:'',msg:''},talkRec=null;
+const withRang=n=>n+(hasBatchim(n)?'이랑':'랑');
+function stopListen(){const r=talkRec;talkRec=null;if(r){r.onresult=r.onerror=r.onend=null;r.abort()}}
+function startTalk(){talk={u:eng.u,i:0,done:-1,said:'',msg:''};setView('talk');autoSpeak(TALKS[talk.u][0].q)}
+function renderTalk(){
+  const list=TALKS[talk.u],s=list[talk.i],r=talk.done>=0?s.a[talk.done]:null,last=talk.i===list.length-1;
+  $('engtitle').textContent=`💬 ${withRang(st.name)} 이야기`;
+  body.innerHTML=`<div class="dots">${list.map((x,i)=>`<u class="${i<talk.i||(i===talk.i&&r)?'ok':i===talk.i?'on':''}"></u>`).join('')}</div>
+   <div class="qbub"><span style="font-size:8cqw">🐾</span><div><b>${r?r[3]:s.q}</b><small>${r?r[4]:s.ko}</small></div><button data-act="tsay">🔊</button></div>`
+   +(r?`<div class="tme"><span>${esc(talk.said)}</span></div><div class="ctrl"><button class="eb go" data-act="tnext">${last?'처음부터 다시 🔁':'다음 이야기 ▶'}</button></div>`
+      :`<div class="tchoices">${s.a.map((a,i)=>`<button data-act="tpick" data-v="${i}"><span>${a[0]}<small>${a[1]}</small></span>🔊</button>`).join('')}</div>`
+       +(st.mic&&SR?`<div class="ctrl"><button class="eb tmic${talkRec?' live':''}" data-act="tmic">${talkRec?'👂 듣고 있어요…':'🎤 말로 대답하기'}</button></div>`:'')
+       +`<div class="emsg">${talk.msg||(st.mic&&SR?'말하거나 답을 눌러 보세요':'답을 눌러 대답해 보세요')}</div>`);
+}
+function talkAnswer(i,said){
+  stopListen();const a=TALKS[talk.u][talk.i].a[i];
+  talk.done=i;talk.said=said||a[0];engJoy=1.4;sfx.pop();renderTalk();autoSpeak(a[3]);
+}
+const talkWords=s=>s.toLowerCase().replace(/’/g,"'").replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean);
+// 알아들은 말과 가장 가까운 답. 꼭 들어야 하는 낱말이 없거나 두 답이 비기면 다시 묻습니다
+function talkMatch(alts){
+  const list=TALKS[talk.u][talk.i].a;
+  for(const h of alts){
+    const w=talkWords(h),sc=list.map(a=>a[2].some(k=>w.includes(k))?10+talkWords(a[0]).filter(x=>w.includes(x)).length:0),best=Math.max(...sc);
+    if(best&&sc.filter(x=>x===best).length===1)return{i:sc.indexOf(best),said:h};
+  }
+  return null;
+}
+const MICERR={'not-allowed':'마이크를 허용해 주세요','service-not-allowed':'이 브라우저에서는 말 알아듣기를 쓸 수 없어요','no-speech':'소리가 들리지 않았어요','audio-capture':'마이크를 찾지 못했어요','network':'인터넷 연결이 필요해요'};
+function talkListen(){
+  if(!SR||!st.mic)return;
+  if(talkRec){stopListen();talk.msg='';renderTalk();return}
+  window.speechSynthesis&&speechSynthesis.cancel();clearTimeout(speakTimer);
+  const r=new SR(),at=talk.i;r.lang='en-US';r.interimResults=false;r.maxAlternatives=3;
+  const end=msg=>{if(talkRec!==r)return;stopListen();if(eng.view==='talk'&&talk.i===at&&talk.done<0){talk.msg=msg;renderTalk()}};
+  r.onresult=e=>{
+    const alts=[...e.results[0]].map(a=>a.transcript),m=talkMatch(alts);
+    if(m&&talkRec===r&&talk.i===at)talkAnswer(m.i,m.said);else end(`“${esc(alts[0])}”로 들었어요. 다시 말하거나 답을 눌러 주세요`);
+  };
+  r.onerror=e=>end((MICERR[e.error]||'알아듣지 못했어요')+'. 답을 눌러도 돼요');
+  r.onend=()=>end('알아듣지 못했어요. 다시 누르거나 답을 눌러 주세요');
+  talkRec=r;talk.msg='영어로 말해 보세요';
+  try{r.start()}catch(e){end('시작하지 못했어요. 답을 눌러 주세요');return}
+  renderTalk();
+}
+
 /* ----- 화면 ----- */
 const body=$('engbody');
 function startButtons(w){
@@ -2268,16 +2349,18 @@ function startButtons(w){
   return `<div class="ctrl controw"><button class="eb" data-act="start">처음부터</button><button class="eb go" data-act="cont">${p.i>=n?'결과 보기':`이어서 만들기 (${p.i+1}/${n})`} ▶</button></div><p class="rnote contnote">이어서 하면 ${DIFFS[p.diff].n} 단계로 계속해요</p>`;
 }
 function setView(v){
-  eng.view=v;engToken++;$('eng').classList.toggle('rep',v==='report');
+  stopListen();eng.view=v;engToken++;$('eng').classList.toggle('rep',v==='report');
   const W1=WEEKS[eng.w];
   if(v==='home'){
     $('engtitle').textContent=`${uTitle(eng.u)} · ${UNITS[eng.u].ko}`;
-    body.innerHTML=resumeButton()+`<div class="gtabs">${GRADES.map((g,i)=>`<button class="${gradeOf(eng.u)===i?'on':''}" data-act="grade" data-v="${i}">${g.n}</button>`).join('')}</div><div class="utabs">${GRADES[gradeOf(eng.u)].units.map(i=>{const u=UNITS[i],got=[0,1,2,3,4].reduce((a,k)=>a+(st.eng.stars[i*5+k]||0),0);return `<button class="utab ${i===eng.u?'on':''}" data-act="unit" data-v="${i}"><b>${isChal(i)?'도전':'Unit '+unitNo(i)}</b><small>${u.en}</small><em>★ ${got}/15</em></button>`}).join('')}</div>`
+    body.innerHTML=resumeButton()+(TALKS[eng.u]?`<button class="eb talkbtn" data-act="talk">💬 ${withRang(st.name)} 이야기하기</button>`:'')+`<div class="gtabs">${GRADES.map((g,i)=>`<button class="${gradeOf(eng.u)===i?'on':''}" data-act="grade" data-v="${i}">${g.n}</button>`).join('')}</div><div class="utabs">${GRADES[gradeOf(eng.u)].units.map(i=>{const u=UNITS[i],got=[0,1,2,3,4].reduce((a,k)=>a+(st.eng.stars[i*5+k]||0),0);return `<button class="utab ${i===eng.u?'on':''}" data-act="unit" data-v="${i}"><b>${isChal(i)?'도전':'Unit '+unitNo(i)}</b><small>${u.en}</small><em>★ ${got}/15</em></button>`}).join('')}</div>`
       +WEEKS.slice(eng.u*5,eng.u*5+5).map((u,k)=>{const i=eng.u*5+k;return `<button class="week" data-act="week" data-v="${i}"><i>${u.e}</i><div><b>Week ${k+1}. ${u.theme}</b><small>${begun(st.eng.prog[i])?`<mark>⏸ ${Math.min(st.eng.prog[i].i,u.s.length)}/${u.s.length}</mark> `:''}${u.ko} · ${u.words.map(w=>w[0]).join(', ')}</small></div><em>${'★'.repeat(st.eng.stars[i]||0)}${'☆'.repeat(3-(st.eng.stars[i]||0))}</em></button>`}).join('')
       +`<div class="ctrl"><button class="eb" data-act="note">📒 영어 노트${st.eng.review.length?` (복습 ${st.eng.review.length})`:''}</button><button class="eb" data-act="report">📊 학습 리포트</button><button class="eb" data-act="voices">🗣️ 목소리</button></div>`;
   }else if(v==='words'){
     $('engtitle').textContent=`${weekName(eng.w)} · 단어`;
     body.innerHTML=`<p class="mean" style="margin:0 0 2.4cqw;font-size:3.8cqw">카드를 눌러 소리를 듣고 따라 말해보세요!</p><div class="wgrid">${W1.words.map((w,i)=>`<button class="wcard" data-act="word" data-v="${i}"><i>${w[2]}</i><b>${w[0]}</b><small>${w[1]}</small></button>`).join('')}</div><div class="diffs">${DIFFS.map((d,i)=>`<button class="${st.diff===i?'on':''}" data-act="diff" data-v="${i}">${d.n}<small>문장당 📘${d.first}</small></button>`).join('')}</div>`+startButtons(eng.w);
+  }else if(v==='talk'){
+    renderTalk();
   }else if(v==='voice'){
     $('engtitle').textContent='🗣️ 영어 목소리';body.innerHTML=voiceView();
   }else if(v==='report'){
@@ -2512,7 +2595,7 @@ function openEng(){
 }
 function closeEng(){
   if(window.introLater){window.introLater=false;setTimeout(()=>afterIntro(),1500)}
-  lessonOpen=false;engToken++;clearTimeout(speakTimer);$('eng').classList.remove('open');window.speechSynthesis&&speechSynthesis.cancel();
+  lessonOpen=false;stopListen();engToken++;clearTimeout(speakTimer);$('eng').classList.remove('open');window.speechSynthesis&&speechSynthesis.cancel();
   if(pendingXp){
     const xp=pendingXp;pendingXp=0;
     st.fun=clamp(st.fun+10+pendingStars*5,0,100);
@@ -2531,6 +2614,11 @@ $('eng').addEventListener('click',e=>{
   else if(a==='back'){if(eng.view==='home')closeEng();else setView('home')}
   else if(a==='home')setView('home');
   else if(a==='note')setView('note');
+  else if(a==='talk'){sfx.pop();startTalk()}
+  else if(a==='tsay'){const s=TALKS[talk.u][talk.i];stopListen();talk.msg='';speak(talk.done>=0?s.a[talk.done][3]:s.q);if(talk.done<0)renderTalk()}
+  else if(a==='tpick'){const s=TALKS[talk.u][talk.i];speak(s.a[+v][0]);stopListen();talk.done=+v;talk.said=s.a[+v][0];engJoy=1.4;renderTalk();const tk=engToken,i=talk.i;setTimeout(()=>{if(tk===engToken&&talk.i===i&&talk.done>=0)autoSpeak(s.a[+v][3])},1700)}
+  else if(a==='tmic')talkListen();
+  else if(a==='tnext'){talk.i=(talk.i+1)%TALKS[talk.u].length;talk.done=-1;talk.msg='';sfx.pop();setView('talk');autoSpeak(TALKS[talk.u][talk.i].q)}
   else if(a==='rank'){closeEng();openRank()}
   else if(a==='report')setView('report');
   else if(a==='voices'){sfx.pop();setView('voice')}
@@ -2767,6 +2855,13 @@ function checkBadges(){
   const b=BADGES.find(b=>!st.badges.includes(b.id)&&b.t());if(!b)return;
   st.badges.push(b.id);coinsAdd(10);toast(`${b.e} 새 배지: ${b.n}! 🪙+10`);sfx.level();confetti(W/2,300,40);save();
 }
+let micArm=0;
+function toggleMic(){
+  if(st.mic){st.mic=false;micArm=0}
+  else if(!micArm){micArm=1;sfx.pop()}
+  else{st.mic=true;micArm=0}
+  save();renderDay();const b=popEl.querySelector('.pbox');b.scrollTop=b.scrollHeight;
+}
 function renderDay(reward=0){
   const d=today(),s=st.att.streak,pos=s?(s-1)%7:-1;
   openPop('day',`<h2>🎁 오늘의 선물</h2>
@@ -2777,7 +2872,8 @@ function renderDay(reward=0){
   ${d.ids.map(id=>{const m=MISSIONS.find(x=>x.id===id),p=Math.min(m.goal,d.p[id]||0),ok=d.done.includes(id);return `<div class="mis ${ok?'done':''}"><i>${m.e}</i><div>${m.n}<u><s style="width:${(ok?1:p/m.goal)*100}%"></s></u></div><em>${ok?'✅':p+'/'+m.goal}<br>🪙${m.r}</em></div>`}).join('')}
   <h3>🏅 내 배지 ${st.badges.length}/${BADGES.length}<small style="font-size:2.3cqw;opacity:.5;margin-left:2cqw;font-weight:400">${lookName()} · 버전 ${BUILD}</small></h3>
   <div class="badges">${BADGES.map(b=>`<span class="${st.badges.includes(b.id)?'':'lock'}"><i>${b.e}</i>${b.n}</span>`).join('')}</div>
-  <div class="row dayrow"><button class="pb" data-p="comfort">${lookName()}</button><button class="pb" data-p="openlevel">📘 단계 ${uShort(st.level||0)}</button><button class="pb go" data-p="close">좋아요!</button></div>`);
+  <div class="row dayrow"><button class="pb" data-p="comfort">${lookName()}</button><button class="pb" data-p="openlevel">📘 단계 ${uShort(st.level||0)}</button><button class="pb go" data-p="close">좋아요!</button></div>
+  ${SR?`<div class="row"><button class="pb ${st.mic?'go':'dim'}" data-p="mic">🎤 말로 대답하기: ${st.mic?'켜짐':micArm?'한 번 더 누르면 켜져요':'꺼짐'}</button></div><p class="rnote">어른이 정해 주세요. 켜면 대화 때 말한 목소리가 브라우저 회사(삼성·구글 등)의 서버로 보내질 수 있어요.</p>`:''}`);
 }
 $('daybtn').addEventListener('click',()=>{unlock();if(mg||evo||window.lessonOpen)return;const r=attend();sfx.pop();renderDay(r)});
 
@@ -2950,6 +3046,7 @@ popEl.addEventListener('click',e=>{
   else if(a==='grade'){sfx.pop();openLevel(+v)}
   else if(a==='level')pickLevel(+v);
   else if(a==='openlevel'){sfx.pop();openLevel()}
+  else if(a==='mic')toggleMic();
   else if(a==='comfort'){st.comfort=st.comfort===2?1:st.comfort===0?2:0;applyComfort();save();sfx.pop();renderDay()}
   else if(a==='goeng'){closePop();openEng()}
   else if(a==='resume'){closePop();openEng();if(window.lessonOpen){window.introLater=true;resumeStudy()}}
