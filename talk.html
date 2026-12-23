@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="only light">
+<title>뭉이랑 이야기 (시험판)</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:only light}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:#2c3d55;color:#f6f0e2;font-family:"Jua","Malgun Gothic",system-ui,sans-serif;line-height:1.5}
+main{max-width:620px;margin:0 auto;padding:14px 14px 40px}
+h1{font-size:24px;margin:6px 0 10px;text-align:center;font-weight:400}
+h2{font-size:19px;margin:0 0 8px;font-weight:400}
+.tabs{display:flex;gap:8px;margin-bottom:12px}
+button{font:inherit;font-size:18px;border:0;border-radius:16px;padding:12px 16px;background:#6d63b8;color:#fff;cursor:pointer;min-height:48px}
+button:disabled{opacity:.45}
+.tabs button{flex:1;background:#46557a}
+.tabs button.on{background:#ffdf6b;color:#2a1e63}
+.card{background:#3a4c69;border-radius:20px;padding:16px;margin-bottom:12px}
+.note{font-size:15px;opacity:.85;margin:6px 0 0}
+.res{margin:10px 0 0;font-size:17px}
+.ok{color:#8ff0bd}.ng{color:#ffb0a8}
+#meter{height:14px;border-radius:8px;background:#22314a;overflow:hidden;margin-top:10px}
+#meter i{display:block;height:100%;width:0;background:#8ff0bd}
+.pet{display:block;width:170px;margin:0 auto}
+.bubble{background:#f6f0e2;color:#2a1e63;border-radius:20px;padding:14px 16px;text-align:center}
+.bubble b{display:block;font-size:26px;font-weight:400}
+.bubble small{font-size:15px;opacity:.75}
+.choices{display:grid;gap:8px;margin-top:10px}
+.choices button{background:#f6f0e2;color:#2a1e63;text-align:left;display:flex;align-items:center;gap:10px}
+.choices button span{flex:1}
+.choices button small{display:block;font-size:14px;opacity:.7}
+.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+#mic{background:#e8605a;font-size:18px;flex:1;white-space:nowrap}
+#mic.live{animation:p 1s infinite}
+@keyframes p{50%{transform:scale(1.04);filter:brightness(1.2)}}
+.me{margin:10px 0 0;text-align:right}
+.me span{display:inline-block;background:#ffdf6b;color:#2a1e63;border-radius:18px 18px 4px 18px;padding:8px 14px}
+[hidden]{display:none!important}
+/* 작은 화면에서도 마이크 버튼이 바로 보이게 */
+#talk .pet{width:110px}
+#talk .bubble{padding:10px 12px}
+#talk .bubble b{font-size:22px}
+#talk .choices button{padding:6px 14px;font-size:17px;line-height:1.35}
+#talk .row{position:sticky;bottom:0;background:#2c3d55;padding:6px 0}
+#talk .tabs{margin-bottom:6px}
+</style>
+</head>
+<body>
+<main>
+<h1>🐱 뭉이랑 이야기 <small style="font-size:14px;opacity:.7">시험판 · 1-1 단원</small></h1>
+<div class="tabs"><button id="t1" class="on">1. 마이크 시험</button><button id="t2">2. 대화하기</button></div>
+
+<section id="test">
+  <div class="card">
+    <h2>① 말 알아듣기가 되는 브라우저인가요?</h2>
+    <div id="sup" class="res"></div>
+    <p class="note" id="ua"></p>
+  </div>
+  <div class="card">
+    <h2>② 내 목소리 녹음해서 듣기</h2>
+    <button id="rec">🎙️ 3초 녹음하기</button>
+    <div id="meter"><i></i></div>
+    <audio id="play" controls hidden style="width:100%;margin-top:10px"></audio>
+    <div id="recres" class="res"></div>
+    <p class="note">녹음은 이 기기 안에서만 잠깐 쓰고 저장하지 않아요.</p>
+  </div>
+  <div class="card">
+    <h2>③ 영어로 말해 보기: “Hello, I like my school.”</h2>
+    <button id="try">🎤 누르고 말하기</button>
+    <div id="tryres" class="res"></div>
+    <p class="note">말 알아듣기를 쓰면 목소리가 브라우저 회사(삼성·구글 등)의 서버로 보내질 수 있어요. 아이가 쓰기 전에 보호자와 선생님이 확인해 주세요.</p>
+  </div>
+</section>
+
+<section id="talk" hidden>
+  <svg class="pet" viewBox="0 0 200 190" aria-label="고양이 뭉이">
+    <g stroke="#7a4b2b" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+      <path d="M40 66 L36 10 L82 36 Z" fill="#e8b27a"/><path d="M160 66 L164 10 L118 36 Z" fill="#e8b27a"/>
+      <path d="M68 128 Q100 116 132 128 L146 178 Q100 192 54 178 Z" fill="#6fbf8f"/>
+      <ellipse cx="100" cy="82" rx="74" ry="60" fill="#e8b27a"/>
+    </g>
+    <ellipse cx="100" cy="104" rx="36" ry="25" fill="#fff6e8"/>
+    <g fill="#3b2416"><ellipse cx="70" cy="78" rx="9" ry="12"/><ellipse cx="130" cy="78" rx="9" ry="12"/><ellipse cx="100" cy="94" rx="8" ry="5"/></g>
+    <g fill="#fff"><circle cx="73" cy="73" r="3.5"/><circle cx="133" cy="73" r="3.5"/></g>
+    <ellipse id="mouth" cx="100" cy="110" rx="9" ry="2" fill="#3b2416"/>
+    <g fill="#ff7b6b" opacity=".5"><circle cx="52" cy="98" r="11"/><circle cx="148" cy="98" r="11"/></g>
+  </svg>
+  <div class="bubble"><b id="q"></b><small id="qko"></small></div>
+  <div class="me" id="me" hidden><span></span></div>
+  <div class="choices" id="choices"></div>
+  <div class="row"><button id="mic">🎤 말로 대답하기</button><button id="again">🔊 다시 듣기</button></div>
+  <div id="talkres" class="res" style="text-align:center"></div>
+</section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const synth=window.speechSynthesis;
+let mouthT=0,rec=null;
+
+function speak(text){
+  if(!synth)return;
+  synth.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang='en-US';u.rate=.8;u.pitch=1.15;
+  const v=synth.getVoices().find(v=>/en[-_]US/i.test(v.lang));if(v)u.voice=v;
+  const stop=()=>{clearInterval(mouthT);$('mouth').setAttribute('ry',2)};
+  u.onstart=()=>{clearInterval(mouthT);let o=0;mouthT=setInterval(()=>$('mouth').setAttribute('ry',(o^=1)?8:2),170)};
+  u.onend=stop;u.onerror=stop;
+  synth.speak(u);
+}
+
+/* ----- 말 알아듣기 ----- */
+const ERR={'not-allowed':'마이크 사용이 허용되지 않았어요. 주소창 왼쪽의 자물쇠에서 마이크를 허용해 주세요.',
+  'service-not-allowed':'이 브라우저에서는 말 알아듣기를 쓸 수 없어요.','no-speech':'소리가 들리지 않았어요. 조금 더 크게 말해 주세요.',
+  'audio-capture':'마이크를 찾지 못했어요.','network':'인터넷 연결이 필요해요.','language-not-supported':'영어 알아듣기를 지원하지 않아요.'};
+function listen(btn,onHeard,out){
+  if(!SR){out.innerHTML='<span class="ng">이 브라우저는 말 알아듣기를 지원하지 않아요.</span>';return}
+  if(rec){rec.abort();return}
+  synth&&synth.cancel();
+  const r=new SR();rec=r;r.lang='en-US';r.interimResults=false;r.maxAlternatives=3;
+  let done=false;
+  btn.classList.add('live');out.textContent='듣고 있어요… 말해 보세요';
+  r.onresult=e=>{done=true;out.textContent='';onHeard([...e.results[0]].map(a=>a.transcript))};
+  r.onerror=e=>{done=true;out.innerHTML=e.error==='aborted'?'':`<span class="ng">${ERR[e.error]||'알아듣지 못했어요'} (${e.error})</span>`};
+  r.onend=()=>{rec=null;btn.classList.remove('live');if(!done)out.innerHTML='<span class="ng">알아듣지 못했어요. 다시 눌러 주세요.</span>'};
+  try{r.start()}catch(e){rec=null;btn.classList.remove('live');out.innerHTML='<span class="ng">시작하지 못했어요. 다시 눌러 주세요.</span>'}
+}
+
+/* ----- 마이크 시험 ----- */
+$('sup').innerHTML=SR?'<span class="ok">✅ 기능이 있어요. ③에서 실제로 되는지 확인해 주세요.</span>':'<span class="ng">❌ 말 알아듣기가 없어요. 대화는 답을 눌러서 할 수 있어요.</span>';
+$('ua').textContent='브라우저: '+(/SamsungBrowser\/[\d.]+/.exec(navigator.userAgent)||/Edg\/[\d.]+/.exec(navigator.userAgent)||/Chrome\/[\d.]+/.exec(navigator.userAgent)||/Version\/[\d.]+.*Safari/.exec(navigator.userAgent)||['알 수 없음'])[0];
+$('rec').onclick=async()=>{
+  const out=$('recres'),bar=$('meter').firstChild;
+  if(!navigator.mediaDevices||!window.MediaRecorder){out.innerHTML='<span class="ng">이 브라우저는 녹음을 지원하지 않아요.</span>';return}
+  $('rec').disabled=true;
+  let stream;
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:true})}
+  catch(e){out.innerHTML=`<span class="ng">마이크를 열지 못했어요. 마이크 허용을 확인해 주세요. (${e.name})</span>`;$('rec').disabled=false;return}
+  const AC=window.AudioContext||window.webkitAudioContext,ac=new AC(),an=ac.createAnalyser();
+  ac.createMediaStreamSource(stream).connect(an);
+  const buf=new Uint8Array(an.fftSize);let peak=0,on=true;
+  (function draw(){if(!on)return;an.getByteTimeDomainData(buf);let m=0;for(const v of buf)m=Math.max(m,Math.abs(v-128));peak=Math.max(peak,m);bar.style.width=Math.min(100,m*1.6)+'%';requestAnimationFrame(draw)})();
+  const mr=new MediaRecorder(stream),parts=[];
+  mr.ondataavailable=e=>parts.push(e.data);
+  mr.onstop=()=>{on=false;bar.style.width=0;stream.getTracks().forEach(t=>t.stop());ac.close();
+    const a=$('play');if(a.src)URL.revokeObjectURL(a.src);a.src=URL.createObjectURL(new Blob(parts,{type:mr.mimeType}));a.hidden=false;
+    out.innerHTML=peak>8?'<span class="ok">✅ 소리가 들어왔어요. 재생해서 들어 보세요.</span>':'<span class="ng">소리가 거의 안 들어왔어요. 마이크를 확인해 주세요.</span>';
+    $('rec').disabled=false};
+  mr.start();out.textContent='녹음 중… 말해 보세요 (3초)';
+  setTimeout(()=>mr.stop(),3000);
+};
+$('try').onclick=()=>listen($('try'),alts=>{$('tryres').innerHTML=`<span class="ok">✅ 이렇게 들었어요: “${esc(alts[0])}”</span>`},$('tryres'));
+const esc=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ----- 대화: 1-1 단원 문장으로 만든 정해진 흐름 ----- */
+// 답: [영어, 뜻, 꼭 들어야 하는 낱말, 뭉이의 대답, 대답 뜻]
+const TALK=[
+ {q:'Hello! What do you like?',ko:'안녕! 너는 무엇을 좋아해?',a:[
+   ['I like my school.','나는 우리 학교를 좋아해.',['school'],'You like your school! Me too.','학교를 좋아하는구나! 나도.'],
+   ['I like apples.','나는 사과를 좋아해.',['apple','apples'],'Apples are yummy!','사과는 맛있어!'],
+   ['I like my dog.','나는 내 개를 좋아해.',['dog'],'A dog! That is very nice.','개! 정말 좋다.']]},
+ {q:'Where can we play?',ko:'우리 어디에서 놀 수 있을까?',a:[
+   ['We can play at school.','학교에서 놀 수 있어.',['school'],"Great! Let's play at school.",'좋아! 학교에서 놀자.'],
+   ['We can play at home.','집에서 놀 수 있어.',['home','house'],"Great! Let's play at home.",'좋아! 집에서 놀자.']]},
+ {q:'Can you jump?',ko:'너 점프할 수 있어?',a:[
+   ['Yes, I can jump.','응, 점프할 수 있어.',['yes','yeah','can'],'Wow! You can jump!','우와! 점프할 수 있구나!'],
+   ['No, I can not.','아니, 못 해.',['no','not',"can't",'cannot'],"That's okay. We can walk.",'괜찮아. 우리는 걸을 수 있어.']]},
+ {q:'Do you like pets?',ko:'너는 반려동물을 좋아해?',a:[
+   ['Yes, I like pets.','응, 좋아해.',['yes','yeah'],'Yay! I am your pet!','야호! 내가 네 반려동물이야!'],
+   ['No, I do not.','아니, 안 좋아해.',['no','not',"don't"],"Oh! But I like you.",'앗! 그래도 나는 네가 좋아.']]},
+ {q:'What can you see?',ko:'무엇이 보여?',a:[
+   ['I can see a book.','책이 보여.',['book'],'A book! Let us read it.','책이다! 같이 읽자.'],
+   ['I can see a cat.','고양이가 보여.',['cat'],"That's me!",'그건 나야!'],
+   ['I can see a tree.','나무가 보여.',['tree'],'A big green tree!','커다란 초록 나무!']]},
+ {q:'Do you have fun?',ko:'재미있어?',a:[
+   ['Yes, we have fun.','응, 우리는 재미있어.',['yes','yeah','fun'],'Me too! See you next time!','나도! 다음에 또 보자!'],
+   ['Not yet.','아직은 아니야.',['no','not','yet'],"Let's play more next time!",'다음에 더 놀자!']]},
+];
+let step=0,busy=false,timer=0;
+function ask(){
+  const s=TALK[step];busy=false;
+  $('q').textContent=s.q;$('qko').textContent=s.ko;$('me').hidden=true;$('talkres').textContent='';
+  $('choices').innerHTML=s.a.map((a,i)=>`<button data-i="${i}"><span>${a[0]}<small>${a[1]}</small></span>🔊</button>`).join('');
+  $('mic').hidden=!SR;
+  speak(s.q);
+}
+function answer(i,said){
+  if(busy)return;busy=true;
+  const a=TALK[step].a[i];
+  $('me').hidden=false;$('me').firstChild.textContent=said||a[0];
+  $('q').textContent=a[3];$('qko').textContent=a[4];$('choices').innerHTML='';
+  speak(a[3]);
+  const last=step===TALK.length-1;
+  $('choices').innerHTML=`<button id="next"><span>${last?'처음부터 다시 하기 🔁':'다음 이야기 ▶'}</span></button>`;
+}
+const words=s=>s.toLowerCase().replace(/’/g,"'").replace(/[^a-z' ]/g,' ').split(/\s+/).filter(Boolean);
+// 알아들은 말과 가장 가까운 답을 고른다. 꼭 들어야 하는 낱말이 없거나 두 답이 비기면 다시 묻는다
+function match(alts){
+  for(const h of alts){
+    const w=words(h);
+    const sc=TALK[step].a.map(a=>a[2].some(k=>w.includes(k))?10+words(a[0]).filter(x=>w.includes(x)).length:0);
+    const best=Math.max(...sc);
+    if(best&&sc.filter(x=>x===best).length===1)return{i:sc.indexOf(best),said:h};
+  }
+  return null;
+}
+$('choices').onclick=e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.id==='next'){step=(step+1)%TALK.length;ask();return}
+  rec&&rec.abort();answer(+b.dataset.i);
+};
+$('mic').onclick=()=>{
+  if(busy)return;
+  const at=step;
+  listen($('mic'),alts=>{
+    if(at!==step||busy)return;
+    const m=match(alts);
+    if(m)answer(m.i,m.said);
+    else $('talkres').innerHTML=`<span class="ng">“${esc(alts[0])}”로 들었어요. 다시 말하거나 아래 답을 눌러 주세요.</span>`;
+  },$('talkres'));
+};
+$('again').onclick=()=>speak($('q').textContent);
+function tab(n){
+  rec&&rec.abort();synth&&synth.cancel();
+  $('test').hidden=n!==1;$('talk').hidden=n!==2;
+  $('t1').classList.toggle('on',n===1);$('t2').classList.toggle('on',n===2);
+  if(n===2){step=0;ask()}
+}
+$('t1').onclick=()=>tab(1);$('t2').onclick=()=>tab(2);
+</script>
+</body>
+</html>
